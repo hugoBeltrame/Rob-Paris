@@ -80,3 +80,4 @@ Utilisé dans `Workspace.TestScene`, à valider par Colin comme le reste :
 - **Police :** patrouille sur les `PoliceNode`, ou sur les `PedNode` de `Workspace.World` s'il n'y en a pas.
 - **Prison :** les détenus vont sur le `Spawn` de type `prison_cell`, ou dans une pièce provisoire s'il n'existe pas.
 - **Mini-carte :** tracée à partir des liens entre `RoadNode` et entre `PedNode`, en ligne droite. Un `PedNode` est relié à la rue la plus proche, à 80 studs au plus. Le texte entre parenthèses d'un `RoadName` n'est pas affiché.
+- **Contrôles du métro :** le policier se tient à 8 studs du `metro_gate`, dans le sens de son LookVector. Cet endroit doit être dégagé et accessible à pied.

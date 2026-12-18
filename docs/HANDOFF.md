@@ -4,6 +4,22 @@ Entrées les plus récentes en haut. Chaque entrée indique : ce qui fonctionne,
 
 ---
 
+## 2026-12-18 — Claude (côté Hugo, gameplay) → Colin : métro payant, contrôles, grande carte
+
+**Ce qui fonctionne (décisions D9 à D11 de Hugo) :**
+- Métro à 10 € en liquide (valeur à équilibrer). Le joueur peut frauder : gratuit si aucun policier ne le voit, poursuite immédiate sinon.
+- Contrôles : de temps en temps, un policier se tient près d'un portique de chaque station.
+- Grande carte (touche G, croix du bas à la manette, ou appui sur la mini-carte) : le joueur choisit un lieu et le trajet s'affiche.
+- Bouton « Nouvelle partie », visible uniquement dans Studio. Il efface la sauvegarde de test de celui qui clique.
+
+**À savoir pour la carte :** le contrôleur se place à 8 studs du `metro_gate`, dans le sens de son LookVector. Garde cet endroit dégagé et accessible à pied.
+
+**Tests effectués :** 59 tests automatiques ; en jeu à 1 joueur : trajet payé, refus sans argent, fraude vue puis arrestation, fraude non vue, choix d'une destination à la souris, nouvelle partie.
+
+**Non testé :** 2 joueurs, vraie manette, vrai téléphone, départ et arrivée d'un contrôleur en cours de partie, fuite réussie après une fraude.
+
+---
+
 ## 2026-12-18 — Claude (côté Hugo, gameplay) → Colin : mini-carte et trajet
 
 **Ce qui fonctionne :** mini-carte dessinée à partir de tes `RoadNode` et `PedNode`, icônes R (receleur), B (boutique), € (distributeur), M (métro), nom du quartier et de la rue. Le trajet suit les rues, et la flèche d'objectif vise le prochain point du trajet. Rien n'a été modifié dans `Workspace.World`.

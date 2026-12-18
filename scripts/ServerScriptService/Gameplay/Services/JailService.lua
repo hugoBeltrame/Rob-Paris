@@ -74,6 +74,11 @@ local function hold(player: Player)
 	end
 end
 
+function JailService.forget(player: Player)
+	jailed[player] = nil
+	player:SetAttribute("Jail", 0)
+end
+
 function JailService.isJailed(player: Player): boolean
 	return jailed[player] == true
 end

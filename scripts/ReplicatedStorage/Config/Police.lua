@@ -9,6 +9,12 @@ return {
 	ReinforcementMinDistance = 120, -- studs : jamais d'apparition près d'un joueur
 	ActiveDistance = 400, -- au-delà de tout joueur, la patrouille est en pause
 	DespawnDistance = 150, -- un renfort sans mission disparaît si personne n'est plus près
+	-- Contrôles aux portiques du métro
+	ControlChance = 0.5, -- par station et par période
+	ControlPeriodSeconds = 60,
+	ControlMinDistance = 60, -- un contrôleur n'apparaît ni ne part sous les yeux d'un joueur
+	ControlOffset = 8, -- studs entre le portique et le contrôleur
+	WitnessDistance = 45, -- un policier plus proche, sans mur entre les deux, voit la fraude
 	-- Perception
 	View = { viewDistance = 70, viewAngle = 130, closeDistance = 8, noticeSeconds = 1 },
 	LowLevelViewFactor = 0.5, -- au niveau Faible, la police ne te reconnaît que de près

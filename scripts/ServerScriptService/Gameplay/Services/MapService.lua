@@ -4,7 +4,7 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
-local PLACE_TYPES = { fence = true, vendor = true, atm = true }
+local PLACE_NAMES = { fence = "Receleur", vendor = "Boutique", atm = "Distributeur" }
 
 local MapService = {}
 
@@ -37,12 +37,12 @@ local function build()
 	end
 	for _, marker in tagged("Interaction") do
 		local kind = marker:GetAttribute("Type")
-		if PLACE_TYPES[kind] then
-			table.insert(map.places, { kind = kind, position = flat(marker.Position) })
+		if PLACE_NAMES[kind] then
+			table.insert(map.places, { kind = kind, name = PLACE_NAMES[kind], position = flat(marker.Position) })
 		end
 	end
 	for _, marker in tagged("MetroStation") do
-		table.insert(map.places, { kind = "metro", position = flat(marker.Position) })
+		table.insert(map.places, { kind = "metro", name = `Métro {marker:GetAttribute("DisplayName")}`, position = flat(marker.Position) })
 	end
 	for _, volume in tagged("District") do
 		table.insert(map.districts, { name = volume:GetAttribute("DisplayName"), position = flat(volume.Position), size = flat(volume.Size) })

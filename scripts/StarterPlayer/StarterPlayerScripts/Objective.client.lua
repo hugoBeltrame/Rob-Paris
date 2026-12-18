@@ -72,14 +72,19 @@ local function nearestPasserby(origin: Vector3): Vector3?
 end
 
 RunService.RenderStepped:Connect(function()
-	local objective = current
-	if not objective then
+	local objective, destinationName = current, Navigation.destinationName
+	gui.Enabled = objective ~= nil or destinationName ~= nil
+	if destinationName then
+		label.Text = `Destination : {destinationName}`
+	elseif objective then
+		label.Text = if objective.number then `{objective.number}/{objective.total} · {objective.text}` else objective.text
+	else
 		return
 	end
 	local character, camera = player.Character, Workspace.CurrentCamera
 	local origin = character and character:GetPivot().Position
 	local target: Vector3?, distance = nil, 0
-	if origin and objective.target == "pickpocket" then
+	if origin and not destinationName and objective and objective.target == "pickpocket" then
 		target = nearestPasserby(origin)
 		distance = if target then (target - origin).Magnitude else 0
 	elseif origin then
@@ -104,14 +109,11 @@ end)
 
 Remote.OnClientEvent:Connect(function(objective: Objective)
 	current = objective
-	Navigation.setTarget(if objective.target == "pickpocket" then nil else objective.position)
-	gui.Enabled = true
-	label.Text = if objective.number then `{objective.number}/{objective.total} · {objective.text}` else objective.text
+	Navigation.setObjective(if objective.target == "pickpocket" then nil else objective.position)
 	if objective.finished then
 		task.delay(END_SECONDS, function()
 			if current == objective then
 				current = nil
-				gui.Enabled = false
 			end
 		end)
 	end

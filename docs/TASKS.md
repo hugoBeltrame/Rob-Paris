@@ -22,8 +22,8 @@ Avant de prendre une tâche, vérifie qu'elle n'est pas déjà attribuée et met
 | T2.2 | Sauvegarde DataStore avec verrou de session | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T1.4 | Tester avec 2 joueurs |
 | T2.3 | Habitants des maisons (perception, fuite, signalement) et niveau de recherche | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T1.8 | — |
 | T2.4 | Gameplay branché sur la carte Barbès / La Chapelle | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T1.9 | Corriger `kitchen` dans `bld_lch_house_01` (Colin) |
-| T2.5 | Portiques de métro (`metro_gate`) | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T1.9 | Valider le prix et les conditions |
-| T2.6 | Police, arrestation et prison provisoire | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T2.3 | Valider les pénalités ; prison de la Santé (Colin) |
-| T2.7 | Banque et ATM | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T2.6 | Valider « achats en liquide seulement » ; poser les ATM (Colin) |
-| T2.8 | Contrôles de police dans le métro | Claude (Hugo) | à faire | — | T2.5, T2.6 | — |
-| T2.9 | Mini-carte et trajet GPS | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T1.9 | Valider la grande carte avec choix de destination |
+| T2.5 | Portiques de métro (`metro_gate`) | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T1.9 | Équilibrer le prix (10 €) |
+| T2.6 | Police, arrestation et prison provisoire | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T2.3 | Prison de la Santé (Colin) |
+| T2.7 | Banque et ATM | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T2.6 | Poser les ATM (Colin) |
+| T2.8 | Fraude et contrôles de police dans le métro | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T2.5, T2.6 | — |
+| T2.9 | Mini-carte, grande carte et trajet GPS | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T1.9 | — |

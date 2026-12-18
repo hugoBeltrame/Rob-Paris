@@ -11,11 +11,13 @@ local REACHED_DISTANCE = 15 -- point du trajet considéré comme atteint
 
 local Navigation = {
 	graph = nil :: RouteGraph.Graph?,
-	target = nil :: Vector2?,
+	target = nil :: Vector2?, -- destination choisie, sinon objectif
+	destinationName = nil :: string?,
 	route = {} :: { Vector2 },
 	version = 0, -- change à chaque nouveau trajet
 }
 local computedFrom: Vector2? = nil
+local objective: Vector2?, destination: Vector2? = nil, nil
 
 function Navigation.getPosition(): Vector2?
 	local character = Players.LocalPlayer.Character
@@ -44,8 +46,16 @@ function Navigation.setGraph(graph: RouteGraph.Graph)
 	refresh(true)
 end
 
-function Navigation.setTarget(position: Vector3?)
-	Navigation.target = if position then Vector2.new(position.X, position.Z) else nil
+function Navigation.setObjective(position: Vector3?)
+	objective = if position then Vector2.new(position.X, position.Z) else nil
+	Navigation.target = destination or objective
+	refresh(true)
+end
+
+-- Choix du joueur sur la carte : passe avant l'objectif, jusqu'à l'arrivée.
+function Navigation.setDestination(position: Vector2?, name: string?)
+	destination, Navigation.destinationName = position, name
+	Navigation.target = destination or objective
 	refresh(true)
 end
 
@@ -69,6 +79,10 @@ end
 task.spawn(function()
 	while true do
 		task.wait(REFRESH_SECONDS)
+		local from = Navigation.getPosition()
+		if destination and from and (destination - from).Magnitude < REACHED_DISTANCE then
+			Navigation.setDestination(nil, nil)
+		end
 		refresh(false)
 	end
 end)

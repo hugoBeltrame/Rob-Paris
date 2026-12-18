@@ -29,7 +29,7 @@ local SPEEDS = { patrol = Config.PatrolSpeed, investigate = Config.InvestigateSp
 type Node = { position: Vector3, links: { string } }
 type Officer = {
 	model: Model, root: BasePart, humanoid: Humanoid, label: TextLabel, tracks: { [string]: AnimationTrack },
-	reinforcement: boolean, state: OfficerState.State, nodeId: string, target: Player?,
+	reinforcement: boolean, post: CFrame?, leaving: boolean, state: OfficerState.State, nodeId: string, target: Player?,
 	goal: Vector3?, goalSince: number, searchUntil: number, arrestTime: number,
 	waypoints: { PathWaypoint }, index: number, pathGoal: Vector3?, pathAt: number,
 	lastPosition: Vector3, stuckTime: number, avoidUntil: number,
@@ -192,7 +192,7 @@ local function think(officer: Officer, dt: number)
 		elseif officer.state == "patrol" then
 			officer.target = nil
 			officer.nodeId = nearestNode(officer.root.Position, 0) or officer.nodeId
-			setGoal(officer, nodes[officer.nodeId].position)
+			setGoal(officer, if officer.post then officer.post.Position else nodes[officer.nodeId].position)
 		end
 	end
 
@@ -208,7 +208,14 @@ local function think(officer: Officer, dt: number)
 		officer.arrestTime = 0
 	end
 
-	if officer.state == "patrol" and (not officer.goal or flat(officer.goal - officer.root.Position) < ARRIVE_DISTANCE
+	if officer.state == "patrol" and officer.post then
+		officer.goal = officer.post.Position
+		if flat(officer.post.Position - officer.root.Position) < ARRIVE_DISTANCE then
+			officer.humanoid:MoveTo(officer.root.Position)
+			RigFactory.playOnly(officer.tracks, "idle")
+			return
+		end
+	elseif officer.state == "patrol" and (not officer.goal or flat(officer.goal - officer.root.Position) < ARRIVE_DISTANCE
 		or os.clock() - officer.goalSince > 60) then
 		local links = nodes[officer.nodeId].links
 		officer.nodeId = links[random:NextInteger(1, #links)]
@@ -225,7 +232,7 @@ local function live(officer: Officer)
 	while officer.model.Parent do
 		local dt = task.wait(TICK)
 		local distance = nearestPlayerDistance(officer.root.Position)
-		if officer.state == "patrol" and officer.reinforcement and distance > Config.DespawnDistance then
+		if officer.state == "patrol" and (officer.leaving or officer.reinforcement and distance > Config.DespawnDistance) then
 			break
 		elseif officer.state == "patrol" and distance > Config.ActiveDistance then
 			officer.humanoid:MoveTo(officer.root.Position)
@@ -240,9 +247,9 @@ local function live(officer: Officer)
 	officer.model:Destroy()
 end
 
-local function spawnOfficer(nodeId: string, reinforcement: boolean): Officer
+local function spawnOfficer(nodeId: string, reinforcement: boolean, post: CFrame?): Officer
 	pendingSpawns += 1
-	local model, root, humanoid = RigFactory.create("Officer", Color3.fromRGB(28, 42, 84), Color3.fromRGB(20, 24, 38), CFrame.new(findGround(nodes[nodeId].position)))
+	local model, root, humanoid = RigFactory.create("Officer", Color3.fromRGB(28, 42, 84), Color3.fromRGB(20, 24, 38), post or CFrame.new(findGround(nodes[nodeId].position)))
 	pendingSpawns -= 1
 	root:SetNetworkOwner(nil)
 	local officer: Officer = {
@@ -252,7 +259,7 @@ local function spawnOfficer(nodeId: string, reinforcement: boolean): Officer
 			walk = RigFactory.loadTrack(humanoid, RigFactory.Walk),
 			run = RigFactory.loadTrack(humanoid, RigFactory.Run),
 		},
-		reinforcement = reinforcement, state = "patrol", nodeId = nodeId, target = nil,
+		reinforcement = reinforcement, post = post, leaving = false, state = "patrol", nodeId = nodeId, target = nil,
 		goal = nil, goalSince = os.clock(), searchUntil = 0, arrestTime = 0,
 		waypoints = {}, index = 1, pathGoal = nil, pathAt = 0,
 		lastPosition = root.Position, stuckTime = 0, avoidUntil = 0,
@@ -299,6 +306,60 @@ local function respond(player: Player, position: Vector3)
 	end
 end
 
+function PoliceService.isChased(player: Player): boolean
+	for _, officer in officers do
+		if officer.target == player and officer.state == "chase" then
+			return true
+		end
+	end
+	return false
+end
+
+-- Délit commis sous les yeux d'un policier : il poursuit aussitôt. Renvoie faux si personne n'a vu.
+function PoliceService.witness(player: Player, kind: string): boolean
+	local position = positionOf(player)
+	local witnesses = {}
+	for _, officer in officers do
+		if position and (position - officer.root.Position).Magnitude <= Config.WitnessDistance and isClear(officer, position) then
+			table.insert(witnesses, officer)
+		end
+	end
+	if not position or #witnesses == 0 then
+		return false
+	end
+	GameEvents.fire("CrimeReported", player, { kind = kind })
+	for _, officer in witnesses do
+		officer.target = player
+		officer.state = "chase"
+		officer.label.Text = LABELS.chase
+		setGoal(officer, position)
+	end
+	return true
+end
+
+-- De temps en temps, un policier se tient près d'un portique de chaque station.
+local function runControls(gates: { BasePart })
+	local guard: Officer? = nil
+	while true do
+		local wanted = random:NextNumber() < Config.ControlChance
+		if wanted ~= (guard ~= nil) then
+			local gate = gates[random:NextInteger(1, #gates)]
+			local post = CFrame.lookAlong(findGround(gate.Position + gate.CFrame.LookVector * Config.ControlOffset), -gate.CFrame.LookVector)
+			local place = if guard then guard.root.Position else post.Position
+			while nearestPlayerDistance(place) < Config.ControlMinDistance do
+				task.wait(1)
+			end
+			if guard then
+				guard.leaving = true
+				guard = nil
+			else
+				guard = spawnOfficer(nearestNode(post.Position, 0) :: string, false, post)
+			end
+		end
+		task.wait(Config.ControlPeriodSeconds)
+	end
+end
+
 function PoliceService.start()
 	local markers = CollectionService:GetTagged("PoliceNode")
 	if #markers == 0 then
@@ -324,6 +385,18 @@ function PoliceService.start()
 	table.sort(ids)
 	for index = 1, math.min(Config.PatrolCount, #ids) do
 		task.spawn(spawnOfficer, ids[math.ceil(index * #ids / Config.PatrolCount)], false)
+	end
+
+	local gatesByStation: { [string]: { BasePart } } = {}
+	for _, marker in CollectionService:GetTagged("Interaction") do
+		if marker:GetAttribute("Type") == "metro_gate" and marker:IsDescendantOf(Workspace) then
+			local id = marker:GetAttribute("StationId")
+			gatesByStation[id] = gatesByStation[id] or {}
+			table.insert(gatesByStation[id], marker)
+		end
+	end
+	for _, gates in gatesByStation do
+		task.spawn(runControls, gates)
 	end
 
 	GameEvents.on("CrimeReported", function(player)

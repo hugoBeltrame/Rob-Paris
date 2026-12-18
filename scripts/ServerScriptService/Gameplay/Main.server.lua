@@ -14,6 +14,7 @@ local DoorService = require(script.Parent.Services.DoorService)
 local MinigameService = require(script.Parent.Services.MinigameService)
 local NpcService = require(script.Parent.Services.NpcService)
 local TradeService = require(script.Parent.Services.TradeService)
+local StudioTools = require(script.Parent.Services.StudioTools)
 local MapService = require(script.Parent.Services.MapService)
 local BankService = require(script.Parent.Services.BankService)
 local JailService = require(script.Parent.Services.JailService)
@@ -36,6 +37,7 @@ MetroService.start()
 JailService.start()
 BankService.start()
 MapService.start()
+StudioTools.start()
 
 -- Argent gratuit : uniquement dans Studio, jamais sur un vrai serveur.
 if RunService:IsStudio() then

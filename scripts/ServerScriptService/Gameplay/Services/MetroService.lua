@@ -8,7 +8,10 @@ local Config = require(ReplicatedStorage.Config.Metro)
 local MetroNetwork = require(script.Parent.Parent.Domain.MetroNetwork)
 local GameEvents = require(script.Parent.GameEvents)
 local InteractionService = require(script.Parent.InteractionService)
+local PlayerService = require(script.Parent.PlayerService)
+local PoliceService = require(script.Parent.PoliceService)
 local TradeService = require(script.Parent.TradeService)
+local WantedService = require(script.Parent.WantedService)
 local findGround = require(script.Parent.findGround)
 local Notify = ReplicatedStorage.Remotes.Notify
 
@@ -18,11 +21,17 @@ local arrivals: { [string]: BasePart } = {}
 local travelling: { [Player]: boolean } = {}
 local lastTravel: { [Player]: number } = {}
 
-local function open(player: Player, gate: BasePart): string?
-	if ((player:GetAttribute("Wanted") :: number?) or 0) > Config.MaxWantedLevel then
+local function refusal(player: Player): string?
+	if PoliceService.isChased(player) then
+		return "Un policier te poursuit : sème-le d'abord."
+	elseif WantedService.getLevel(player) > Config.MaxWantedLevel then
 		return "Trop de police : sème-la avant de prendre le métro."
 	end
-	return TradeService.open(player, gate)
+	return nil
+end
+
+local function open(player: Player, gate: BasePart): string?
+	return refusal(player) or TradeService.open(player, gate)
 end
 
 local function buildMenu(_player: Player, gate: BasePart): TradeService.Menu
@@ -30,24 +39,34 @@ local function buildMenu(_player: Player, gate: BasePart): TradeService.Menu
 	local rows = {}
 	for _, destination in MetroNetwork.destinations(stations, stationId) do
 		local route = if destination.directLine then `ligne {destination.directLine}` else "correspondance"
-		table.insert(rows, { text = `{destination.station.name} ({route})`, button = "Y aller", argument = destination.station.id })
+		table.insert(rows, { text = `{destination.station.name} ({route})`, button = `Payer {Config.Fare} €`, argument = `pay:{destination.station.id}` })
+		table.insert(rows, { text = `{destination.station.name}, sans ticket`, button = "Frauder", argument = `fraud:{destination.station.id}` })
 	end
 	return { title = stations[stationId].name, rows = rows, empty = "Aucune autre station ouverte." }
 end
 
 local function travel(player: Player, gate: BasePart, argument: unknown): (boolean, string)
+	local mode, stationId = string.match(if type(argument) == "string" then argument else "", "^(%a+):(.+)$")
+	if mode ~= "pay" and mode ~= "fraud" then
+		return false, "Choix inconnu."
+	end
 	local destination: MetroNetwork.Station?
 	for _, candidate in MetroNetwork.destinations(stations, gate:GetAttribute("StationId") :: string) do
-		if candidate.station.id == argument then
+		if candidate.station.id == stationId then
 			destination = candidate.station
 		end
 	end
+	local refused = refusal(player)
 	if not destination then
 		return false, "Station inconnue."
-	elseif ((player:GetAttribute("Wanted") :: number?) or 0) > Config.MaxWantedLevel then
-		return false, "Trop de police : sème-la d'abord."
+	elseif refused then
+		return false, refused
 	elseif travelling[player] or (lastTravel[player] and os.clock() - lastTravel[player] < Config.CooldownSeconds) then
 		return false, "Attends un instant."
+	elseif mode == "pay" and PlayerService.getCash(player) < Config.Fare then
+		return false, "Pas assez d'argent liquide."
+	elseif mode == "fraud" and PoliceService.witness(player, "metro_fraud") then
+		return false, "Un policier t'a vu frauder : fuis !"
 	end
 
 	travelling[player] = true
@@ -62,6 +81,10 @@ local function travel(player: Player, gate: BasePart, argument: unknown): (boole
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
 	if player.Character ~= character or not humanoid or humanoid.Health <= 0 or not TradeService.isNear(player, gate) then
 		return false, "Trajet annulé."
+	end
+	-- Le ticket n'est débité qu'au moment du départ.
+	if mode == "pay" and not PlayerService.debit(player, Config.Fare, PlayerService.newTransactionId()) then
+		return false, "Pas assez d'argent liquide."
 	end
 	lastTravel[player] = os.clock()
 	character:PivotTo(CFrame.lookAlong(ground + Vector3.new(0, 3, 0), arrival.CFrame.LookVector))

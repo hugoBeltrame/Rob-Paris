@@ -119,6 +119,17 @@ local function apply(player: Player, change: (PlayerState.PlayerState) -> (boole
 	return ok, reason
 end
 
+-- Repart de zéro. Réservé à Studio : efface la sauvegarde de test du joueur.
+function PlayerService.reset(player: Player)
+	assert(RunService:IsStudio(), "réservé à Studio")
+	if states[player] then
+		local state = PlayerState.new(Items, { capacity = Balance.SatchelCapacity, cash = Balance.StartingCash })
+		states[player] = state
+		Remotes.StateChanged:FireClient(player, state:snapshot())
+		GameEvents.fire("PlayerReady", player)
+	end
+end
+
 function PlayerService.newTransactionId(): string
 	return HttpService:GenerateGUID(false)
 end
