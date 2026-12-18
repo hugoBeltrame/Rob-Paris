@@ -10,6 +10,7 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Config.Police)
 local OfficerState = require(script.Parent.Parent.Domain.OfficerState)
 local Perception = require(script.Parent.Parent.Domain.Perception)
+local AiActivity = require(script.Parent.AiActivity)
 local GameEvents = require(script.Parent.GameEvents)
 local JailService = require(script.Parent.JailService)
 local RigFactory = require(script.Parent.RigFactory)
@@ -52,16 +53,7 @@ local function positionOf(player: Player): Vector3?
 	return if character and humanoid and humanoid.Health > 0 then character:GetPivot().Position else nil
 end
 
-local function nearestPlayerDistance(position: Vector3): number
-	local best = math.huge
-	for _, player in Players:GetPlayers() do
-		local character = player.Character
-		if character then
-			best = math.min(best, (character:GetPivot().Position - position).Magnitude)
-		end
-	end
-	return best
-end
+local nearestPlayerDistance = AiActivity.nearestPlayerDistance
 
 local function setGoal(officer: Officer, goal: Vector3)
 	officer.goal = goal
@@ -85,6 +77,7 @@ end
 local function repath(officer: Officer, goal: Vector3)
 	officer.pathAt = os.clock()
 	officer.pathGoal = goal
+	AiActivity.paths += 1
 	local path = PathfindingService:CreatePath({ AgentRadius = 2, AgentCanJump = true })
 	local ok = pcall(path.ComputeAsync, path, officer.root.Position, goal)
 	officer.waypoints = if ok and path.Status == Enum.PathStatus.Success then path:GetWaypoints() else {}
@@ -165,7 +158,9 @@ local function nearestNode(position: Vector3, minPlayerDistance: number): string
 end
 
 local function think(officer: Officer, dt: number)
+	local started = os.clock()
 	local seen, seenPosition = look(officer)
+	AiActivity.perceptionSeconds += os.clock() - started
 	if seen and seenPosition then
 		officer.target = seen
 		setGoal(officer, seenPosition)
@@ -230,7 +225,9 @@ end
 
 local function live(officer: Officer)
 	while officer.model.Parent do
-		local dt = task.wait(TICK)
+		-- Une patrouille éloignée réfléchit moins souvent ; une poursuite garde toute sa précision.
+		local calm = officer.state == "patrol" and AiActivity.level(officer.root.Position) ~= "near"
+		local dt = task.wait(if calm then AiActivity.tick("mid") else TICK)
 		local distance = nearestPlayerDistance(officer.root.Position)
 		if officer.state == "patrol" and (officer.leaving or officer.reinforcement and distance > Config.DespawnDistance) then
 			break
@@ -304,6 +301,20 @@ local function respond(player: Player, position: Vector3)
 		end
 		send(spawnOfficer(nodeId, true), player, position)
 	end
+end
+
+function PoliceService.getStats(): { [string]: number }
+	local stats = { total = #officers, patrol = 0, investigate = 0, chase = 0, search = 0, paths = 0, stuck = 0 }
+	for _, officer in officers do
+		stats[officer.state] += 1
+		if officer.waypoints[officer.index] then
+			stats.paths += 1
+		end
+		if officer.stuckTime > 0.5 then
+			stats.stuck += 1
+		end
+	end
+	return stats
 end
 
 function PoliceService.isChased(player: Player): boolean

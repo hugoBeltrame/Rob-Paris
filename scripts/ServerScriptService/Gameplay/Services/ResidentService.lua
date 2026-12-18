@@ -9,6 +9,7 @@ local Workspace = game:GetService("Workspace")
 
 local Profiles = require(ReplicatedStorage.Config.Residents)
 local Perception = require(script.Parent.Parent.Domain.Perception)
+local AiActivity = require(script.Parent.AiActivity)
 local GameEvents = require(script.Parent.GameEvents)
 local RigFactory = require(script.Parent.RigFactory)
 local Notify = ReplicatedStorage.Remotes.Notify
@@ -28,6 +29,7 @@ type Resident = {
 
 local ResidentService = {}
 local random = Random.new()
+local residents: { Resident } = {}
 
 local function isInside(zone: BasePart, position: Vector3): boolean
 	local offset = zone.CFrame:PointToObjectSpace(position)
@@ -53,19 +55,14 @@ local function safePoint(resident: Resident): Vector3
 end
 
 local function hasPlayerNearby(zone: BasePart): boolean
-	for _, player in Players:GetPlayers() do
-		local character = player.Character
-		if character and (character:GetPivot().Position - zone.Position).Magnitude < ACTIVE_DISTANCE then
-			return true
-		end
-	end
-	return false
+	return AiActivity.nearestPlayerDistance(zone.Position) < ACTIVE_DISTANCE
 end
 
 -- Suit un chemin ; s'arrête si l'état d'alerte change.
 local function walkTo(resident: Resident, destination: Vector3)
 	local alarmed = resident.alarmed
 	local path = PathfindingService:CreatePath({ AgentRadius = 1.5, AgentCanJump = false })
+	AiActivity.paths += 1
 	local ok = pcall(path.ComputeAsync, path, resident.root.Position, destination)
 	if not ok or path.Status ~= Enum.PathStatus.Success then
 		return
@@ -122,7 +119,14 @@ local function watch(resident: Resident)
 	rayParams.FilterType = Enum.RaycastFilterType.Exclude
 	local lastIntruder = 0
 	while resident.model.Parent do
+		if not resident.alarmed and not hasPlayerNearby(resident.zone) then
+			table.clear(resident.suspicion)
+			resident.label.Text = ""
+			task.wait(1)
+			continue
+		end
 		local dt = task.wait(TICK)
+		local started = os.clock()
 		local highest = 0
 		for _, player in Players:GetPlayers() do
 			local character = player.Character
@@ -151,6 +155,7 @@ local function watch(resident: Resident)
 				raiseAlarm(resident, player, position)
 			end
 		end
+		AiActivity.perceptionSeconds += os.clock() - started
 		if resident.alarmed then
 			if os.clock() - lastIntruder > CALM_SECONDS then
 				resident.alarmed = false
@@ -182,8 +187,18 @@ local function spawnResident(zone: BasePart)
 		label = RigFactory.addLabel(root, ""), suspicion = {}, reported = {}, alarmed = false, threat = root.Position,
 	}
 	RigFactory.playOnly(resident.tracks, "idle")
+	table.insert(residents, resident)
 	task.spawn(wander, resident)
 	task.spawn(watch, resident)
+end
+
+function ResidentService.getStats(): { [string]: number }
+	local stats = { total = #residents, active = 0, alarmed = 0 }
+	for _, resident in residents do
+		stats.active += if hasPlayerNearby(resident.zone) then 1 else 0
+		stats.alarmed += if resident.alarmed then 1 else 0
+	end
+	return stats
 end
 
 function ResidentService.start()

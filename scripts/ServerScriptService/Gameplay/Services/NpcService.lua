@@ -11,6 +11,7 @@ local Minigames = require(ReplicatedStorage.Config.Minigames)
 local Npcs = require(ReplicatedStorage.Config.Npcs)
 local Vendors = require(ReplicatedStorage.Config.Vendors)
 local LootRoller = require(script.Parent.Parent.Domain.LootRoller)
+local AiActivity = require(script.Parent.AiActivity)
 local PasserbyPlanner = require(script.Parent.Parent.Domain.PasserbyPlanner)
 local InteractionService = require(script.Parent.InteractionService)
 local MinigameService = require(script.Parent.MinigameService)
@@ -30,7 +31,7 @@ type Node = { position: Vector3, links: { string } }
 type Npc = {
 	model: Model, root: BasePart, humanoid: Humanoid, profile: Npcs.Profile,
 	mode: "walk" | "held" | "flee", nodeId: string, loot: string?, threat: Vector3,
-	fleeUntil: number, tracks: { [string]: AnimationTrack },
+	fleeUntil: number, drifting: boolean, tracks: { [string]: AnimationTrack },
 }
 
 local NpcService = {}
@@ -62,10 +63,24 @@ local function nextNode(npc: Npc): string
 	return best
 end
 
+local function isFar(a: Vector3, b: Vector3): boolean
+	return AiActivity.level(a) == "far" and AiActivity.level(b) == "far"
+end
+
+local function placeAt(npc: Npc, nodeId: string)
+	npc.model:PivotTo(CFrame.new(findGround(nodes[nodeId].position) + Vector3.new(0, 3, 0)))
+	npc.nodeId = nodeId
+end
+
 -- Marche vers un nœud. S'arrête si le mode change ou si le passant reste bloqué.
 local function walkTo(npc: Npc, nodeId: string)
 	local mode = npc.mode
 	local destination = nodes[nodeId].position
+	if npc.drifting then
+		npc.drifting = false
+		npc.root.Anchored = false
+		npc.root:SetNetworkOwner(nil)
+	end
 	npc.humanoid.WalkSpeed = if mode == "flee" then FLEE_SPEED else npc.profile.walkSpeed
 	playOnly(npc, if mode == "flee" then "run" else "walk")
 	local timeout = math.max(MIN_WALK_TIMEOUT, 2 * (destination - npc.root.Position).Magnitude / npc.humanoid.WalkSpeed)
@@ -80,23 +95,50 @@ local function walkTo(npc: Npc, nodeId: string)
 			lastOrder = os.clock()
 			npc.humanoid:MoveTo(destination)
 		end
-		task.wait(0.1)
+		if mode == "walk" and isFar(npc.root.Position, destination) then
+			return
+		end
+		task.wait(AiActivity.tick(AiActivity.level(npc.root.Position)))
 	end
 	if os.clock() - started >= timeout then
-		npc.model:PivotTo(CFrame.new(destination + Vector3.new(0, 3, 0)))
-		npc.nodeId = nodeId
+		AiActivity.recovered += 1
+		placeAt(npc, nodeId)
 	end
+end
+
+-- Loin de tous les joueurs : immobile, puis déplacé au nœud quand il aurait dû y arriver.
+local function drift(npc: Npc, nodeId: string)
+	if not npc.drifting then
+		npc.drifting = true
+		npc.humanoid:MoveTo(npc.root.Position)
+		npc.root.Anchored = true
+		playOnly(npc, "none")
+	end
+	local destination = nodes[nodeId].position
+	local arrival = os.clock() + (destination - npc.root.Position).Magnitude / npc.profile.walkSpeed
+	repeat
+		task.wait(AiActivity.tick("far"))
+		-- Ne jamais apparaître ni disparaître sous les yeux d'un joueur.
+		if not npc.model.Parent or not isFar(npc.root.Position, destination) then
+			return
+		end
+	until os.clock() >= arrival
+	placeAt(npc, nodeId)
 end
 
 local function live(npc: Npc)
 	while npc.model.Parent do
 		if npc.mode == "held" then
 			task.wait(0.1)
+			continue
+		elseif npc.mode == "flee" and os.clock() >= npc.fleeUntil then
+			npc.mode = "walk"
+		end
+		local nodeId = nextNode(npc)
+		if npc.mode == "walk" and isFar(npc.root.Position, nodes[nodeId].position) then
+			drift(npc, nodeId)
 		else
-			if npc.mode == "flee" and os.clock() >= npc.fleeUntil then
-				npc.mode = "walk"
-			end
-			walkTo(npc, nextNode(npc))
+			walkTo(npc, nodeId)
 		end
 	end
 end
@@ -168,7 +210,7 @@ local function spawnPasserby(profileName: string, nodeId: string, position: Vect
 	root:SetNetworkOwner(nil)
 	local npc: Npc = {
 		model = model, root = root, humanoid = humanoid, profile = profile,
-		mode = "walk", nodeId = nodeId, loot = nil, threat = root.Position, fleeUntil = 0,
+		mode = "walk", nodeId = nodeId, loot = nil, threat = root.Position, fleeUntil = 0, drifting = false,
 		tracks = {
 			idle = RigFactory.loadTrack(humanoid, RigFactory.Idle),
 			walk = RigFactory.loadTrack(humanoid, RigFactory.Walk),
@@ -198,6 +240,16 @@ local function hasVendorNearby(position: Vector3, vendorSpawns: { BasePart }): b
 		end
 	end
 	return false
+end
+
+function NpcService.getStats(): { [string]: number }
+	local stats = { total = 0, walk = 0, held = 0, flee = 0, drift = 0 }
+	for _, npc in npcs do
+		stats.total += 1
+		local key = if npc.drifting then "drift" else npc.mode
+		stats[key] += 1
+	end
+	return stats
 end
 
 function NpcService.start()

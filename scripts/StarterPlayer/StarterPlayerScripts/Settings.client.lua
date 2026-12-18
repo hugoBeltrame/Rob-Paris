@@ -19,7 +19,6 @@ local openAction = playContext:WaitForChild("ToggleSettings") :: InputAction
 local closeAction = menuContext:WaitForChild("Close") :: InputAction
 local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 local tradeGui = playerGui:WaitForChild("Trade") :: ScreenGui
-local mapGui = playerGui:WaitForChild("WorldMap") :: ScreenGui
 local column = playerGui:WaitForChild("Hud"):WaitForChild("Column")
 
 local ROW_HEIGHT, KEY_RELEASE_SECONDS = 40, 2
@@ -150,7 +149,8 @@ local function close()
 end
 
 openAction.Pressed:Connect(function()
-	if gui.Enabled or tradeGui.Enabled or mapGui.Enabled or not ProximityPromptService.Enabled then
+	local mapGui = playerGui:FindFirstChild("WorldMap") :: ScreenGui? -- créée après le chargement de la carte
+	if gui.Enabled or tradeGui.Enabled or (mapGui and mapGui.Enabled) or not ProximityPromptService.Enabled then
 		return
 	end
 	message.Text = ""

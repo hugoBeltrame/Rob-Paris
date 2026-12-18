@@ -4,6 +4,21 @@ Entrées les plus récentes en haut. Chaque entrée indique : ce qui fonctionne,
 
 ---
 
+## 2026-12-18 — Claude (côté Hugo, gameplay) → Colin : personnages éloignés simplifiés
+
+**Ce qui change :**
+- À plus de 250 studs de tout joueur, un passant n'a plus ni physique ni animation : il passe d'un `PedNode` au suivant au bon rythme (`Config.Ai`). Entre 80 et 250 studs, il réfléchit moins souvent.
+- Patrouilles éloignées et habitants sans joueur proche : calculs réduits. Une poursuite garde toute sa précision.
+- Dans Studio, le bouton « Personnages (Studio) » affiche leur nombre, leurs états, les calculs de chemin et les blocages.
+
+**Pour la carte :** les `PedNode` doivent être au-dessus d'un sol dégagé, car un passant éloigné y est placé directement.
+
+**Tests effectués :** 72 tests automatiques ; en jeu à 1 joueur : tous les passants avancent, à la bonne hauteur, et se remettent à marcher quand on approche. Réglages retrouvés après un redémarrage.
+
+**Non testé :** gain mesuré avec une grande foule (10 passants seulement), 2 joueurs.
+
+---
+
 ## 2026-12-18 — Claude (côté Hugo, gameplay) → Colin : réglages et accessibilité
 
 **Ce qui change :**
