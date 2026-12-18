@@ -4,7 +4,7 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
-local PLACE_NAMES = { fence = "Receleur", vendor = "Boutique", atm = "Distributeur" }
+local PLACE_NAMES = { fence = "Receleur", vendor = "Boutique", atm = "Distributeur", cash_register = "Supérette" }
 
 local MapService = {}
 

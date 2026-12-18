@@ -14,6 +14,8 @@ return {
 		{ id = "satchel", label = "Sacoche", default = "B", actions = { { "PlayContext", "ToggleSatchel" } } },
 		{ id = "map", label = "Grande carte", default = "G", actions = { { "PlayContext", "ToggleMap" } } },
 		{ id = "settings", label = "Réglages", default = "O", actions = { { "PlayContext", "ToggleSettings" } } },
+		{ id = "aim", label = "Viser", default = "F", actions = { { "WeaponContext", "Aim" } } },
+		{ id = "fire", label = "Tirer à blanc", default = "R", actions = { { "WeaponContext", "Fire" } } },
 	} :: { Key },
 	-- Touches de déplacement (position physique : ZQSD sur un clavier français).
 	Reserved = { W = true, A = true, S = true, D = true, I = true } :: { [string]: boolean },

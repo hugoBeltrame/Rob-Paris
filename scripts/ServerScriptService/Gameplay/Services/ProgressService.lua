@@ -13,7 +13,7 @@ local function reward(player: Player, amount: number)
 end
 
 function ProgressService.start()
-	for _, name in { "TheftSucceeded", "LootCollected", "TutorialCompleted" } do
+	for _, name in { "TheftSucceeded", "LootCollected", "StoreRobbed", "TutorialCompleted" } do
 		GameEvents.on(name, function(player)
 			reward(player, Rewards[name])
 		end)

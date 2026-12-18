@@ -38,11 +38,11 @@ Workspace
 |---|---|---|---|
 | `District` (sur un volume dans `Bounds/`) | `Id`, `DisplayName`, `RecommendedLevel` | `Priority` (chevauchements) | Message de quartier, difficulté |
 | `Building` (sur le Model) | `Id`, `Type` (`house_modest`, `house_rich`, `shop`, `convenience_store`, …), `DistrictId` | `InteriorId` | Cambriolage, entrée et sortie |
-| `Interaction` | `Id`, `Type` (`door`, `window`, `vendor`, `fence`, `atm`, `loot_container`, `metro_gate`), `BuildingId` ou `DistrictId` | `LockTier`, `LootTable` (conteneurs), `StationId` (obligatoire pour `metro_gate`), `ActionText`, `ObjectText`, `IgnoreLineOfSight` | Point où apparaît l'invite « E » |
+| `Interaction` | `Id`, `Type` (`door`, `window`, `vendor`, `fence`, `atm`, `loot_container`, `metro_gate`, `cash_register`), `BuildingId` ou `DistrictId` | `LockTier`, `LootTable` (conteneurs), `StationId` (obligatoire pour `metro_gate`), `ActionText`, `ObjectText`, `IgnoreLineOfSight` | Point où apparaît l'invite « E » |
 | `Door` (sur le Model de porte) | `Id`, `InteractionId` | `HingeSide` (`Left` par défaut, ou `Right`) | Le gameplay anime l'état de la porte (verrouillée, ouverte, fermée) ; Colin fournit un `PrimaryPart` et une charnière |
 | `Spawn` | `Id`, `Type` (`initial`, `prison_cell`, `prison_release`, `respawn`, `interior_exit`) | `DistrictId`, `DisplayName` (nom affiché) | Apparition, sortie de prison, reprise |
 | `LootSpawn` | `Id`, `BuildingId`, `LootTable` | `Size` | Objets à voler dans un intérieur ; le jeu pose une forme provisoire sur la surface sous le marqueur |
-| `NpcSpawn` | `Id`, `Profile` | `NodeId` (un `PedNode`, obligatoire pour un passant) | Passants (`passerby_modest`, `passerby_student`, `passerby_tourist`, `passerby_wealthy`) et vendeurs immobiles (`fence`, `vendor_tools`) |
+| `NpcSpawn` | `Id`, `Profile` | `NodeId` (un `PedNode`, obligatoire pour un passant) | Passants (`passerby_modest`, `passerby_student`, `passerby_tourist`, `passerby_wealthy`) et vendeurs immobiles (`fence`, `vendor_tools`, `cashier`) |
 | `ResidentZone` | `Id`, `Profile` | `BuildingId` | Zone où se promène un habitant ; tout joueur dedans est un intrus. Base de la zone au niveau du sol. Profil : `resident_modest` |
 | `PedNode`, `PoliceNode` | `Id`, `Links` (liste d'Id séparés par des virgules) | — | Graphe de navigation des IA |
 | `VehicleNode` | `Id`, `Links`, `SpeedLimit` | — | Circulation |
@@ -72,6 +72,7 @@ Utilisé dans `Workspace.TestScene`, à valider par Colin comme le reste :
 
 - **Porte :** le marqueur est devant la porte, côté extérieur, et son LookVector pointe vers l'intérieur. Depuis l'intérieur, on peut toujours sortir. L'invite reste visible des deux côtés sans attribut supplémentaire.
 - **Vendeurs (`fence`, `vendor`) :** le marqueur est posé au sol, là où se tient le joueur. Le PNJ apparaît 3 studs devant et regarde le joueur, sauf si un `NpcSpawn` de vendeur est à moins de 20 studs : il se tient alors à cet endroit.
+- **Supérette :** un `Building` de type `convenience_store`, avec une `Interaction` de type `cash_register` (attribut `BuildingId`) posée côté client du comptoir, LookVector vers le caissier. Derrière le comptoir, un `NpcSpawn` de profil `cashier` à moins de 20 studs, tourné vers le client. Sans lui, le caissier apparaît 3 studs devant le marqueur. Le joueur vise le caissier à 16 studs au plus : rien de solide entre eux plus haut que le comptoir, et une sortie dégagée.
 - **Conteneurs :** le marqueur est devant le meuble, pas dedans.
 - Tags vérifiés au démarrage : `District`, `Building`, `Interaction`, `Door`, `Spawn`, `LootSpawn`, `PedNode`, `NpcSpawn`. Les erreurs s'affichent dans la sortie avec le préfixe `[Carte]`.
 - **Conteneur sans `LootTable` :** butin par défaut (`default_container`).

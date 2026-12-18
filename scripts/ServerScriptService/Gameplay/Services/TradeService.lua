@@ -71,6 +71,9 @@ local function trade(player: Player, argument: unknown): (boolean, string, Menu?
 	end
 	for _, product in Shop do
 		if product.id == argument then
+			if product.minLevel and PlayerService.getLevel(player) < product.minLevel then
+				return false, `Niveau {product.minLevel} requis.`
+			end
 			local ok, reason = PlayerService.buy(player, product, txId)
 			return ok, if ok then `Acheté : {product.name}` else MESSAGES[reason or ""] or "Achat impossible."
 		end

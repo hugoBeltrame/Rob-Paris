@@ -10,6 +10,7 @@ return {
 		TheftSucceeded = 10,
 		DoorPicked = 20,
 		LootCollected = 8,
+		StoreRobbed = 40,
 		TutorialCompleted = 50,
 	},
 }

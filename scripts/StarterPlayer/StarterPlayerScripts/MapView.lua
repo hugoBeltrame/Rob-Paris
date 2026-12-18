@@ -14,6 +14,7 @@ local STYLES: { [string]: { letter: string, color: Color3 } } = {
 	fence = { letter = "R", color = Color3.fromRGB(150, 80, 190) },
 	vendor = { letter = "B", color = Color3.fromRGB(200, 110, 40) },
 	atm = { letter = "€", color = Color3.fromRGB(30, 130, 90) },
+	cash_register = { letter = "S", color = Color3.fromRGB(185, 60, 70) },
 	metro = { letter = "M", color = Color3.fromRGB(40, 95, 190) },
 }
 

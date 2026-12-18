@@ -37,3 +37,4 @@ Avant de prendre une tâche, vérifie qu'elle n'est pas déjà attribuée et met
 | T2.17 | Interface adaptée aux petits écrans, jeu en paysage | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T2.12 | Essayer sur un vrai téléphone |
 | T2.18 | Jeter un objet à la manette | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T2.16 | Essayer avec une vraie manette |
 | T2.19 | Tutoriel fiable après arrestation, mort ou reconnexion | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T2.1, T2.6 | Essayer à 2 joueurs |
+| T2.20 | Braquage fictif de supérette | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T2.1 | Essayer à 2 joueurs, manette et tactile |

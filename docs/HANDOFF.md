@@ -4,6 +4,20 @@ Entrées les plus récentes en haut. Chaque entrée indique : ce qui fonctionne,
 
 ---
 
+## 2026-12-18 — Claude (côté Hugo, gameplay) → Colin : supérettes
+
+**Nouveau :** braquage fictif de supérette. Au niveau 3, la boutique vend un pistolet factice (300 €, tire à blanc, aucun dégât). Près d'une caisse, maintenir clic droit ou F pour viser le caissier : il panique, puis donne l'argent par tranches tant qu'il est visé. Un tir à blanc (clic gauche ou R) accélère la distribution et fait monter la recherche. L'argent reçu est gardé en cas de fuite. Plafond de 260 € par braquage, puis caisse fermée 5 minutes (1 minute si rien n'a été donné). Un seul joueur à la fois par caisse. Réglages : `Config.Stores`.
+
+**Carte :** pour poser une supérette, voir « Supérette » dans `INTERFACES.md`. Exemple en formes simples : `Workspace.TestScene.ConvenienceStore`. Rien n'a été modifié dans `Workspace.World`.
+
+**Objets non copiés dans `scripts/` :** `ReplicatedStorage.Remotes.Weapon` (RemoteEvent) et `ReplicatedStorage.Inputs.WeaponContext` (actions `Aim` et `Fire`).
+
+**Testé à 1 joueur, dans la scène de test :** 87 tests automatiques réussis, clavier et souris, plafond, fuite, arrestation, mort, mur entre les deux, mauvaise direction, achat refusé sous le niveau 3, messages invalides ignorés.
+
+**Non testé :** 2 joueurs sur la même caisse, vraie manette, boutons tactiles, supérette sur la vraie carte.
+
+---
+
 ## 2026-12-18 — Claude (côté Hugo, gameplay) → Colin : impasse ouverte, tutoriel terminé à pied
 
 Merci : les 9 maillages `ilots_arriere` n'ont plus de collision, l'impasse du receleur est accessible.

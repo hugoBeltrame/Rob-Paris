@@ -319,7 +319,9 @@ function NpcService.start()
 	local usedNodes: { string }, vendorSpawns: { BasePart } = {}, {}
 	for _, marker in CollectionService:GetTagged("NpcSpawn") do
 		local profileName, nodeId = marker:GetAttribute("Profile") :: string, marker:GetAttribute("NodeId") :: string?
-		if Vendors[profileName] then
+		if profileName == "cashier" then
+			continue -- placé par StoreService
+		elseif Vendors[profileName] then
 			table.insert(vendorSpawns, marker)
 			task.spawn(spawnVendor, profileName, marker.Position, marker.CFrame.LookVector)
 		elseif Npcs[profileName] and nodeId and nodes[nodeId] then
