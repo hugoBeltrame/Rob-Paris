@@ -8,6 +8,7 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"):WaitForChild("Settings"))
+local Help = require(ReplicatedStorage.Config:WaitForChild("Help"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local SettingsRules = require(Shared:WaitForChild("SettingsRules"))
 local UiStyle = require(Shared:WaitForChild("UiStyle"))
@@ -23,6 +24,7 @@ local column = playerGui:WaitForChild("Hud"):WaitForChild("Column")
 
 local ROW_HEIGHT, KEY_RELEASE_SECONDS = 40, 2
 local settings = SettingsRules.clean(nil)
+local showingHelp = false
 local listening: string? = nil -- action dont on attend la nouvelle touche
 
 local gui = Instance.new("ScreenGui")
@@ -85,9 +87,10 @@ local function button(name: string, order: number, parent: Instance): TextButton
 	return object
 end
 
-text("Title", 1, 18, 24).Text = "Réglages"
+local title = text("Title", 1, 18, 24)
 local assistButton = button("Assist", 2, panel)
-text("AssistHelp", 3, 12, 30, UiStyle.Muted).Text = "Curseur plus lent, zone plus large et signal au bon moment. Tes gains restent les mêmes."
+local assistHelp = text("AssistHelp", 3, 12, 30, UiStyle.Muted)
+assistHelp.Text = "Curseur plus lent, zone plus large et signal au bon moment. Tes gains restent les mêmes."
 local keyButtons: { [string]: TextButton } = {}
 for index, key in Config.Keys do
 	local object = button(key.id, 3 + index, panel)
@@ -96,7 +99,23 @@ end
 local message = text("Message", 20, 13, 18, UiStyle.Accent)
 local resetButton = button("Reset", 21, panel)
 resetButton.Text = "Remettre les touches par défaut"
-local closeButton = button("Close", 22, panel)
+local helpButton = button("Help", 22, panel)
+local closeButton = button("Close", 23, panel)
+local helpList = Instance.new("ScrollingFrame")
+helpList.Name = "HelpList"
+helpList.LayoutOrder = 2
+helpList.BackgroundTransparency = 1
+helpList.BorderSizePixel = 0
+helpList.Size = UDim2.new(1, 0, 0, 250)
+helpList.CanvasSize = UDim2.new()
+helpList.AutomaticCanvasSize = Enum.AutomaticSize.Y
+helpList.ScrollBarThickness = 6
+helpList.Parent = panel
+local helpText = text("HelpText", 1, 14, 0)
+helpText.AutomaticSize = Enum.AutomaticSize.Y
+helpText.Size = UDim2.new(1, -10, 0, 0)
+helpText.TextYAlignment = Enum.TextYAlignment.Top
+helpText.Parent = helpList
 
 local openButton = button("Settings", 5, column)
 openButton.Size = UDim2.new(1, 0, 0, 30)
@@ -107,8 +126,27 @@ local function keyName(id: string): string
 	return UserInputService:GetStringForKeyCode((Enum.KeyCode :: any)[settings.keys[id]])
 end
 
+-- Commandes de l'appareil utilisé, puis conseils.
+local function helpContent(): string
+	local preferred = UserInputService.PreferredInput
+	local lines = table.clone(if preferred == Enum.PreferredInput.Gamepad then Help.Gamepad elseif preferred == Enum.PreferredInput.Touch then Help.Touch else Help.Keyboard)
+	if preferred == Enum.PreferredInput.KeyboardAndMouse then
+		for _, key in Config.Keys do
+			table.insert(lines, `{key.label} : {keyName(key.id)}`)
+		end
+	end
+	return "COMMANDES\n" .. table.concat(lines, "\n") .. "\n\nCONSEILS\n• " .. table.concat(Help.Tips, "\n• ")
+end
+
 local function render()
-	local hasKeyboard = UserInputService.KeyboardEnabled
+	local hasKeyboard = UserInputService.KeyboardEnabled and UserInputService.PreferredInput ~= Enum.PreferredInput.Touch and not showingHelp
+	title.Text = if showingHelp then "Commandes et conseils" else "Réglages"
+	helpButton.Text = if showingHelp then "Retour aux réglages" else "Commandes et conseils"
+	helpList.Visible = showingHelp
+	assistButton.Visible, assistHelp.Visible, message.Visible = not showingHelp, not showingHelp, not showingHelp
+	if showingHelp then
+		helpText.Text = helpContent()
+	end
 	assistButton.Text = `Aide aux mini-jeux : {if settings.assist then "activée ✓" else "désactivée"}`
 	for _, key in Config.Keys do
 		local object = keyButtons[key.id]
@@ -149,7 +187,7 @@ local function close()
 		return
 	end
 	gui.Enabled = false
-	listening = nil
+	listening, showingHelp = nil, false
 	GuiService.SelectedObject = nil
 	playContext.Enabled = true
 	ProximityPromptService.Enabled = true
@@ -182,6 +220,12 @@ end)
 
 assistButton.Activated:Connect(function()
 	save(not settings.assist, settings.keys)
+end)
+helpButton.Activated:Connect(function()
+	showingHelp, listening = not showingHelp, nil
+	menuContext.Enabled = true
+	helpList.CanvasPosition = Vector2.zero
+	render()
 end)
 resetButton.Activated:Connect(function()
 	message.Text = "Touches par défaut remises."

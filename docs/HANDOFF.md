@@ -4,6 +4,26 @@ Entrées les plus récentes en haut. Chaque entrée indique : ce qui fonctionne,
 
 ---
 
+## 2026-12-18 — Claude (côté Hugo, gameplay) → Colin : équipement, aide, police, un objet à déplacer
+
+**À faire côté carte :** dans `bld_lch_house_01`, le marqueur `loot_lch_house_01_b` (hauteur 2,2) est à l'intérieur de la boîte de collision `Interior.bed`. L'objet ne peut pas être pris. Monte le marqueur au-dessus du lit (plus de 3,3) ou déplace-le, s'il te plaît.
+
+**Boutique :** kit de précision (450 €, niveau 4, zone de réussite 1,35 fois plus large sur les serrures) et grande sacoche (600 €, niveau 5, 16 places). Une sacoche plus petite ne s'achète plus.
+
+**Maisons :** butin plus riche, environ 1,5 fois le vol à la tire dans la simulation (`ECONOMY.md`).
+
+**Aide :** réglages, « Commandes et conseils ». Au clavier, la liste suit les touches choisies par le joueur. Les touches du clavier sont masquées sur téléphone. Deux conseils de plus à la fin du tutoriel.
+
+**Police :** elle cherche autour du dernier endroit où elle a vu le joueur, et un message annonce qu'elle a perdu sa trace.
+
+**Testé à 1 joueur :** 92 tests automatiques ; achats et refus par niveau ; crochetage avec chaque kit ; aide sur ordinateur et sur téléphone simulé ; poursuite interrompue en entrant dans la maison de la vraie carte, puis fin de la recherche.
+
+**Non testé :** 2 joueurs, vraie manette, vrai téléphone, poursuite interrompue par un vrai trajet en métro, message de fin de tutoriel joué en entier.
+
+**Pas fait :** l'objectif facultatif « découvrir le quartier suivant ». Il faut d'abord un deuxième quartier sur la carte.
+
+---
+
 ## 2026-12-18 — Claude (côté Hugo, gameplay) → Colin : fenêtres à casser, économie
 
 **Fenêtre :** une vitre se casse sans outil, en maintenant la touche 1,2 s. Plus rapide que la serrure, mais la recherche monte d'un cran, les passants proches réagissent et un habitant de la maison peut appeler la police. La vitre revient après 120 s, jamais sur un joueur. Réglages : `Config.Balance` et `Config.Wanted.Steps`.

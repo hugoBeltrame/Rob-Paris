@@ -9,12 +9,13 @@ local Shop = require(ReplicatedStorage.Config.Shop)
 local Tutorial = require(ReplicatedStorage.Config.Tutorial)
 local TutorialObjective = require(script.Parent.Parent.Domain.TutorialObjective)
 local TutorialProgress = require(script.Parent.Parent.Domain.TutorialProgress)
+local Equipment = require(script.Parent.Parent.Domain.Equipment)
 local GameEvents = require(script.Parent.GameEvents)
 local JailService = require(script.Parent.JailService)
 local PlayerService = require(script.Parent.PlayerService)
 local Objective = ReplicatedStorage.Remotes.Objective
 
-local KIT_ID = "lockpick_kit"
+local KIT_ID = "lockpick_kit" -- le moins cher : c'est lui que le tutoriel fait acheter
 local REFRESH_SECONDS = 2 -- le lieu le plus proche change après une prison, un métro ou une réapparition
 local Steps = Tutorial.Steps
 
@@ -89,7 +90,9 @@ local function update(player: Player, event: string?, data: { [string]: any })
 		return
 	end
 	local after = TutorialProgress(Steps, before, {
-		cash = PlayerService.getCash(player), kitPrice = kitPrice, ownsKit = PlayerService.owns(player, KIT_ID),
+		cash = PlayerService.getCash(player), kitPrice = kitPrice, ownsKit = Equipment.lockWidth(Shop, function(id)
+			return PlayerService.owns(player, id)
+		end) ~= nil,
 	}, event, data.buildingId ~= nil)
 	if after ~= before then
 		PlayerService.setTutorialStep(player, after)

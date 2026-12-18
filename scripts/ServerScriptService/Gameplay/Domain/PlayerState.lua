@@ -198,6 +198,8 @@ end
 function PlayerState.buy(self: PlayerState, product: { id: string, price: number, capacity: number? }, txId: string): (boolean, string?)
 	if self._owned[product.id] then
 		return false, "already_owned"
+	elseif product.capacity and product.capacity <= self._capacity then
+		return false, "no_gain"
 	end
 	local ok, reason = self:debit(product.price, txId)
 	if not ok then

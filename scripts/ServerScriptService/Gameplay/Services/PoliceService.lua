@@ -32,7 +32,7 @@ type Node = { position: Vector3, links: { string } }
 type Officer = {
 	model: Model, root: BasePart, humanoid: Humanoid, label: TextLabel, tracks: { [string]: AnimationTrack },
 	reinforcement: boolean, post: CFrame?, leaving: boolean, state: OfficerState.State, nodeId: string, target: Player?,
-	goal: Vector3?, goalSince: number, searchUntil: number, arrestTime: number,
+	goal: Vector3?, goalSince: number, searchUntil: number, searchCenter: Vector3, arrestTime: number,
 	waypoints: { PathWaypoint }, index: number, pathGoal: Vector3?, pathAt: number,
 	lastPosition: Vector3, stuckTime: number, avoidUntil: number,
 }
@@ -158,6 +158,13 @@ local function nearestNode(position: Vector3, minPlayerDistance: number): string
 	return best
 end
 
+-- Plus aucun policier ne poursuit ce joueur.
+local function noticeLost(player: Player)
+	if not PoliceService.isChased(player) then
+		Notify:FireClient(player, "La police a perdu ta trace. Reste caché.")
+	end
+end
+
 local function think(officer: Officer, dt: number)
 	local started = os.clock()
 	local seen, seenPosition = look(officer)
@@ -185,6 +192,10 @@ local function think(officer: Officer, dt: number)
 		officer.label.Text = LABELS[officer.state]
 		if officer.state == "search" then
 			officer.searchUntil = os.clock() + Config.SearchSeconds
+			officer.searchCenter = goal or officer.root.Position -- dernier endroit connu
+			if previous == "chase" and target then
+				noticeLost(target)
+			end
 		elseif officer.state == "patrol" then
 			officer.target = nil
 			officer.nodeId = nearestNode(officer.root.Position, 0) or officer.nodeId
@@ -219,7 +230,7 @@ local function think(officer: Officer, dt: number)
 	elseif officer.state == "search" and (not officer.goal or flat(officer.goal - officer.root.Position) < ARRIVE_DISTANCE
 		or os.clock() - officer.goalSince > 4) then
 		local angle = random:NextNumber(0, 2 * math.pi)
-		setGoal(officer, officer.root.Position + Vector3.new(math.cos(angle), 0, math.sin(angle)) * random:NextNumber(6, SEARCH_RADIUS))
+		setGoal(officer, officer.searchCenter + Vector3.new(math.cos(angle), 0, math.sin(angle)) * random:NextNumber(6, SEARCH_RADIUS))
 	end
 	move(officer, officer.goal :: Vector3, dt)
 end
@@ -264,7 +275,7 @@ local function spawnOfficer(nodeId: string, reinforcement: boolean, post: CFrame
 			run = RigFactory.loadTrack(humanoid, RigFactory.Run),
 		},
 		reinforcement = reinforcement, post = post, leaving = false, state = "patrol", nodeId = nodeId, target = nil,
-		goal = nil, goalSince = os.clock(), searchUntil = 0, arrestTime = 0,
+		goal = nil, goalSince = os.clock(), searchUntil = 0, searchCenter = root.Position, arrestTime = 0,
 		waypoints = {}, index = 1, pathGoal = nil, pathAt = 0,
 		lastPosition = root.Position, stuckTime = 0, avoidUntil = 0,
 	}

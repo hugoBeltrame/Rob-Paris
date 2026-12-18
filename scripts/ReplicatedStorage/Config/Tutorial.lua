@@ -47,5 +47,7 @@ return {
 	EndTips = {
 		{ title = "Tutoriel terminé !", detail = "Vole, cambriole et achète une plus grande sacoche." },
 		{ title = "La grande carte", detail = "Ouvre-la depuis la mini-carte pour choisir où aller." },
+		{ title = "Les quartiers", detail = "Chacun a un niveau conseillé. Tu peux entrer partout, mais c'est plus risqué." },
+		{ title = "Besoin d'aide ?", detail = "Les commandes et les conseils sont dans les réglages." },
 	} :: { Tip },
 }

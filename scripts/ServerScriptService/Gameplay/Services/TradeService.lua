@@ -15,6 +15,7 @@ local MAX_UIDS = 100
 local MESSAGES: { [string]: string } = {
 	insufficient_cash = "Pas assez d'argent.",
 	already_owned = "Tu possèdes déjà cet article.",
+	no_gain = "Ta sacoche est déjà plus grande.",
 	missing_item = "Cet objet n'est plus dans ta sacoche.",
 }
 

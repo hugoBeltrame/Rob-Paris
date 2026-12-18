@@ -38,5 +38,8 @@ Avant de prendre une tâche, vérifie qu'elle n'est pas déjà attribuée et met
 | T2.18 | Jeter un objet à la manette | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T2.16 | Essayer avec une vraie manette |
 | T2.19 | Tutoriel fiable après arrestation, mort ou reconnexion | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T2.1, T2.6 | Essayer à 2 joueurs |
 | T2.20 | Braquage fictif de supérette | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T2.1 | Essayer à 2 joueurs, manette et tactile |
-| T2.21 | Simulation de l’économie, un tir = un cran de recherche | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T2.20 | Choisir les ajustements de `ECONOMY.md` |
+| T2.21 | Simulation de l’économie, un tir = un cran de recherche | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T2.20 | Mesurer les temps réels en jeu |
 | T2.22 | Fenêtres à casser | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T1.8 | Poser des vitres sur la carte (Colin) |
+| T2.23 | Kit de précision, grande sacoche, maisons plus rentables | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T2.21 | Déplacer `loot_lch_house_01_b` (Colin) |
+| T2.24 | Écran « Commandes et conseils », fin du tutoriel | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T2.1 | Objectif facultatif quand un 2e quartier existera |
+| T2.25 | Police : recherche autour du dernier endroit connu | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T2.6 | Essayer avec le métro et à 2 joueurs |

@@ -10,6 +10,8 @@ local Items: { [string]: Item } = {
 	jewel = { name = "Bijou", category = "stolen", value = 90, size = 1 },
 	ornament = { name = "Objet décoratif", category = "stolen", value = 35, size = 2 },
 	small_electronics = { name = "Petit appareil", category = "stolen", value = 70, size = 2 },
+	laptop = { name = "Ordinateur portable", category = "stolen", value = 140, size = 2 },
+	antique = { name = "Objet de collection", category = "stolen", value = 120, size = 2 },
 }
 
 return Items

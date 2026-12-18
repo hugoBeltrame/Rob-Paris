@@ -8,6 +8,8 @@ local TweenService = game:GetService("TweenService")
 local Balance = require(ReplicatedStorage.Config.Balance)
 local InteractionConfig = require(ReplicatedStorage.Config.Interaction)
 local Minigames = require(ReplicatedStorage.Config.Minigames)
+local Shop = require(ReplicatedStorage.Config.Shop)
+local Equipment = require(script.Parent.Parent.Domain.Equipment)
 local InteractionService = require(script.Parent.InteractionService)
 local MinigameService = require(script.Parent.MinigameService)
 local GameEvents = require(script.Parent.GameEvents)
@@ -49,10 +51,14 @@ local function use(player: Player, marker: BasePart): string?
 	local offset = (player.Character :: Model):GetPivot().Position - door.model:GetPivot().Position
 	local isInside = offset:Dot(marker.CFrame.LookVector) > 0
 	if not isInside then
-		if not PlayerService.owns(player, "lockpick_kit") then
+		local lockWidth = Equipment.lockWidth(Shop, function(id)
+			return PlayerService.owns(player, id)
+		end)
+		if not lockWidth then
 			return "Il te faut un kit de crochetage."
 		end
-		local difficulty = Minigames.Locks[(marker:GetAttribute("LockTier") :: number?) or 1]
+		local difficulty = table.clone(Minigames.Locks[(marker:GetAttribute("LockTier") :: number?) or 1])
+		difficulty.width *= lockWidth
 		local outcome = MinigameService.play(player, marker, difficulty, InteractionConfig.MaxDistance + InteractionConfig.DistanceTolerance, false)
 		if outcome == "lost" then
 			return "La serrure a résisté. Réessaie."

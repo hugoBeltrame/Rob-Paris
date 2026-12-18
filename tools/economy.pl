@@ -45,7 +45,8 @@ sub theft { my @n = sort keys %npc; my $n = $n[rand @n]; $s{actions}++; $s{t} +=
 	if (rand() < $s{p}) { push @{ $s{bag} }, $i; $s{xp} += num($levels, 'TheftSucceeded') } elsif (rand() < $npc{$n}) { chased('theft') } }
 sub burglary { $s{actions}++; sell() if @{ $s{bag} }; $s{t} = max($s{t} + $A{houseTrip}, $noWait ? 0 : $s{houseAt}) + $A{lockSeconds};
 	return if rand() > $s{p} ** 0.5; $s{xp} += num($levels, 'DoorPicked');
-	for (1 .. $A{containers}) { my $i = roll('lch_house_modest'); $s{t} += $A{searchSeconds}; next if used() + $item{$i}{size} > $s{cap}; push @{ $s{bag} }, $i; $s{xp} += num($levels, 'LootCollected') }
+	for my $n (1 .. $A{containers}) { my $i = roll($n == 1 ? 'default_container' : 'lch_house_modest'); # une armoire et deux objets posés
+		 $s{t} += $A{searchSeconds}; next if used() + $item{$i}{size} > $s{cap}; push @{ $s{bag} }, $i; $s{xp} += num($levels, 'LootCollected') }
 	$s{houseAt} = $s{t} + num($balance, 'LootContainerRefillSeconds');
 	chased('burglary') if rand() < $A{seenInHouse}; sell() if @{ $s{bag} } }
 sub store { $s{actions}++; $s{t} = max($s{t} + $A{storeTrip}, $noWait ? 0 : $s{storeAt}) + num($stores, 'PanicSeconds'); my $got = 0; my $max = num($stores, 'MaxTotal');
@@ -53,7 +54,7 @@ sub store { $s{actions}++; $s{t} = max($s{t} + $A{storeTrip}, $noWait ? 0 : $s{s
 	$s{cash} += $got; $s{xp} += num($levels, 'StoreRobbed'); $s{storeAt} = $s{t} + num($stores, 'CooldownSeconds'); chased('store') }
 
 print "## Valeur moyenne du butin\n\n| Source | Valeur moyenne |\n|---|---|\n";
-printf "| %s | %.0f € |\n", $_, average($_) for (sort keys %npc), 'lch_house_modest';
+printf "| %s | %.0f € |\n", $_, average($_) for (sort keys %npc), 'lch_house_modest', 'default_container';
 
 my %act = (theft => ['Vol à la tire', \&theft], burglary => ['Cambriolage (1 maison)', \&burglary], store => ['Supérette (1 caisse)', \&store]);
 for my $mode (0, 1) { $noWait = $mode;

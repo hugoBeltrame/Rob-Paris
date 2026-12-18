@@ -15,7 +15,7 @@ local context = ReplicatedStorage:WaitForChild("Inputs"):WaitForChild("MenuConte
 local closeAction = context:WaitForChild("Close") :: InputAction
 local player = Players.LocalPlayer
 
-type State = { cash: number, items: { { uid: number, itemId: string } }, owned: { [string]: boolean }, xp: number }
+type State = { cash: number, capacity: number, items: { { uid: number, itemId: string } }, owned: { [string]: boolean }, xp: number }
 
 type Menu = { title: string, rows: { { text: string, button: string, argument: any } }, empty: string }
 
@@ -187,6 +187,8 @@ function render()
 			local detail = `{product.name} : {product.description}`
 			if owned then
 				addRow(order, `{detail} (possédé)`, nil, nil)
+			elseif product.capacity and product.capacity <= state.capacity then
+				addRow(order, `{detail} (tu as déjà mieux)`, nil, nil)
 			elseif product.minLevel and level < product.minLevel then
 				addRow(order, `{detail} {product.price} €, niveau {product.minLevel} requis.`, nil, nil)
 			else
