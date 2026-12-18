@@ -5,13 +5,13 @@ Phases reprises du CLAUDE.md §15, adaptées à Roblox Studio et au multijoueur.
 ## Phase 0 — Cadrage commun (en cours)
 
 - [x] Moteur, mode de jeu, vue, plateformes (voir DECISIONS.md D1 à D4)
-- [ ] Outillage Studio ↔ GitHub (H1)
+- [x] Outillage : Studio seul + Team Create (D7)
 - [ ] Plan de carte déposé par Colin dans `docs/map/`
 - [ ] Liste des monuments et schéma des axes et stations, à valider
 - [ ] Contrats carte ↔ gameplay validés par les deux (INTERFACES.md)
 - [ ] Répartition des premières tâches (TASKS.md)
 
-**Critère de sortie :** INTERFACES.md v1 validé par Hugo et Colin, et Rojo opérationnel chez les deux.
+**Critère de sortie :** INTERFACES.md v1 validé par Hugo et Colin, et place Team Create partagée entre les deux.
 
 ## Phase 1 — Prototype jouable en parallèle
 

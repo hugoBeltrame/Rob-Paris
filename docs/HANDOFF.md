@@ -13,7 +13,7 @@ Entrées les plus récentes en haut. Chaque entrée indique : ce qui fonctionne,
 **Ce qu'on attend de Colin :**
 1. Déposer l'image du plan de carte dans `docs/map/` (T0.1).
 2. Relire `docs/INTERFACES.md` : conventions de nommage des marqueurs, attributs et dossiers dans le Workspace. Ce sont des propositions, rien n'est encore figé.
-3. Donner son avis sur l'outillage Rojo + Team Create (DECISIONS.md, H1).
+3. Rejoindre la place Team Create de Hugo. Hugo a choisi Studio seul, sans Rojo (DECISIONS.md, D7).
 
 **Tests effectués :** aucun. Il n'y a encore aucun code.
 

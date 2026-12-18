@@ -6,10 +6,10 @@ Avant de prendre une tâche, vérifie qu'elle n'est pas déjà attribuée et met
 | ID | Tâche | Responsable | Statut | Branche | Dépend de | Prochaine étape |
 |---|---|---|---|---|---|---|
 | T0.1 | Déposer l'image du plan de carte dans `docs/map/` | Colin | à faire | `colin/map-plan` | — | Commit de l'image + légende |
-| T0.2 | Valider l'outillage Rojo + Team Create | Hugo, Colin | à faire | — | — | Réponse à H1 |
+| T0.2 | Créer la place Team Create et y inviter Colin | Hugo | à faire | — | — | Partager l'accès de la place |
 | T0.3 | Relire et valider INTERFACES.md v1 | Hugo, Colin | à faire | — | T0.1 | Commentaires sur la PR |
 | T0.4 | Proposer la liste des monuments, distances et stations | Claude (Hugo) | à faire | `gameplay/map-proposal` | T0.1 | Analyse du plan |
-| T1.1 | Initialiser le projet Rojo (`default.project.json`, `src/`) | Claude (Hugo) | à faire | `gameplay/rojo-setup` | T0.2 | — |
+| T1.1 | Structure des scripts dans `scripts/` et guide d'import dans Studio | Claude (Hugo) | à faire | `gameplay/scripts-setup` | T0.2 | — |
 | T1.2 | Scène de test gameplay avec marqueurs placeholder | Claude (Hugo) | à faire | `gameplay/test-scene` | T1.1 | — |
 | T1.3 | Système d'interaction (E, mobile, manette), une seule interaction prioritaire | Claude (Hugo) | à faire | `gameplay/interaction` | T1.1 | — |
 | T1.4 | Inventaire (sacoche) et argent, côté serveur | Claude (Hugo) | à faire | `gameplay/inventory` | T1.1 | — |

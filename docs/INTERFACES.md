@@ -51,7 +51,7 @@ Workspace
 
 ## 4. Données du côté gameplay (propriété de Hugo)
 
-Tables Luau centralisées dans `src/shared/Config/` : objets, tables de butin, prix, niveaux des quartiers, difficulté des mini-jeux, police. La carte n'y écrit pas. Elle référence seulement les ID (`LootTable = "lch_house_modest"`).
+ModuleScripts Luau centralisés dans `ReplicatedStorage/Config/` (copie texte dans `scripts/`) : objets, tables de butin, prix, niveaux des quartiers, difficulté des mini-jeux, police. La carte n'y écrit pas. Elle référence seulement les ID (`LootTable = "lch_house_modest"`).
 
 ## 5. Événements de jeu (serveur)
 
