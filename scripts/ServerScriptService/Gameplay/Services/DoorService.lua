@@ -78,7 +78,7 @@ local function addDoor(model: Model)
 		warn(`[Portes] {model:GetFullName()} : InteractionId ou PrimaryPart manquant`)
 		return
 	end
-	local side = if model:GetAttribute("HingeSide") == "Right" then 1 else -1
+	local side = if string.lower((model:GetAttribute("HingeSide") :: string?) or "left") == "right" then 1 else -1
 	local closed = model.PrimaryPart.CFrame
 	local hinge = closed * CFrame.new(side * model.PrimaryPart.Size.X / 2, 0, 0)
 	local fromHinge = hinge:ToObjectSpace(model:GetPivot())

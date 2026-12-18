@@ -7,7 +7,7 @@ export type Profile = {
 }
 
 return {
-	resident_calm = {
+	resident_modest = {
 		walkSpeed = 5, viewDistance = 22, viewAngle = 100, closeDistance = 3.5, noticeSeconds = 1.5,
 		shirt = Color3.fromRGB(150, 120, 170), trousers = Color3.fromRGB(70, 70, 80),
 	},

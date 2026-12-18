@@ -80,7 +80,7 @@ function InteractionService.addMarker(marker: BasePart)
 	prompt.GamepadKeyCode = Config.GamepadKey
 	prompt.MaxActivationDistance = Config.MaxDistance
 	prompt.Exclusivity = Enum.ProximityPromptExclusivity.OneGlobally
-	prompt.RequiresLineOfSight = marker:GetAttribute("IgnoreLineOfSight") ~= true
+	prompt.RequiresLineOfSight = interactionType ~= "door" and marker:GetAttribute("IgnoreLineOfSight") ~= true
 	prompt.Triggered:Connect(function(player)
 		onTriggered(player, marker, handler)
 	end)

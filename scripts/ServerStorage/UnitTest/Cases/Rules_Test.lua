@@ -40,6 +40,14 @@ return function(t)
 		end
 	end)
 
+	t.test("passants automatiques seulement dans les réseaux sans passant", function()
+		local plan = require(Domain.PasserbyPlanner)
+		local nodes = { a1 = { links = { "a2" } }, a2 = { links = { "a1" } }, b1 = { links = { "b2" } }, b2 = { links = { "b1", "b3" } }, b3 = { links = { "b2" } } }
+		expect.equal(table.concat(plan(nodes, { "a2" }, 2), ","), "b1,b3")
+		expect.equal(#plan(nodes, { "a1", "b3" }, 2), 0)
+		expect.equal(#plan(nodes, {}, 1), 5)
+	end)
+
 	local function district(id) return { tag = "District", path = "D", attributes = { Id = id, DisplayName = "D", RecommendedLevel = 1 } } end
 	local function interaction(id, districtId) return { tag = "Interaction", path = "I", attributes = { Id = id, Type = "atm", DistrictId = districtId } } end
 	t.test("une carte correcte ne donne aucune erreur", function()

@@ -9,6 +9,7 @@ return {
 	GamepadKey = Enum.KeyCode.ButtonX,
 	Types = {
 		loot_container = { action = "Fouiller", object = "Caisse" },
+		loot_item = { action = "Prendre", object = "Objet" },
 		pickpocket = { action = "Voler", object = "Passant" },
 		fence = { action = "Vendre", object = "Receleur" },
 		vendor = { action = "Acheter", object = "Boutique" },

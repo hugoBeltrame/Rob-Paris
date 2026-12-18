@@ -4,6 +4,20 @@ Entrées les plus récentes en haut. Chaque entrée indique : ce qui fonctionne,
 
 ---
 
+## 2026-12-18 — Claude (côté Hugo, gameplay) → Colin : le jeu tourne sur ta carte
+
+**Ce qui fonctionne :** départ à Barbès, passants sur tes nœuds, receleur dans l'impasse, quincaillerie, porte de `bld_lch_house_01`, armoire, deux `LootSpawn`, habitant. Tes 31 marqueurs sont acceptés, sans erreur. Rien n'a été modifié dans `Workspace.World`.
+
+**À corriger de ton côté :** dans `bld_lch_house_01`, la pièce `kitchen` (z −3704 à −3690) bouche tout le passage entre le hall et l'appartement (z −3700 à −3694). On ne peut pas entrer en marchant. La décaler hors de cet intervalle suffit.
+
+**Tests effectués :** 45 tests automatiques ; étapes 2 à 7 du tutoriel sur la carte, à 1 joueur, par un script qui se téléporte entre les lieux (argent de test pour payer le kit, téléportation dans l'appartement) ; reprise d'une partie sauvegardée.
+
+**Non testé :** 2 joueurs, vraie manette, vrai téléphone, parcours entier à pied.
+
+**Pas encore fait :** `metro_gate` n'a pas d'action, `MetroStation` et `RoadNode` ne sont pas utilisés.
+
+---
+
 ## 2026-12-18 — Claude (côté Hugo, gameplay) → Colin : première boucle jouable
 
 **Ce qui fonctionne** (scène `Workspace.TestScene`, formes simples) : vol à la tire avec mini-jeu et premier vol garanti, échec et fuite du passant, sacoche, receleur, boutique, kit de crochetage, porte crochetable, fouille d'une maison de test.
@@ -14,11 +28,11 @@ Entrées les plus récentes en haut. Chaque entrée indique : ce qui fonctionne,
 
 **Ajouté ensuite :** tutoriel guidé en 7 étapes (objectif, flèche, distance) et sauvegarde de la partie.
 
-**Ajouté ensuite (2) :** un habitant par `ResidentZone` (se promène, repère l'intrus, fuit, donne l'alerte) et un niveau de recherche à 4 crans, affiché mais sans police. Vérifié en jeu : promenade, alerte, niveau Moyen, retour au calme, baisse du niveau. Pas encore vérifié : vol raté qui alerte la police, tutoriel complet avec l'habitant dans la maison.
+**Ajouté ensuite (2) :** un habitant par `ResidentZone` (se promène, repère l'intrus, fuit, donne l'alerte) et un niveau de recherche à 4 crans, affiché mais sans police. Vérifié en jeu : promenade, alerte, niveau Moyen, retour au calme, baisse du niveau.
 
 **Tests effectués :** 44 tests automatiques réussis ; tutoriel joué en entier à 1 joueur ; vol, achat et affichage sur un téléphone simulé (Galaxy A06).
 
-**Non testé :** sauvegarde réelle (accès de Studio aux API désactivé), 2 joueurs en même temps, vraie manette (bouton Y pour la sacoche), vrai téléphone.
+**Non testé :** 2 joueurs en même temps, vraie manette (bouton Y pour la sacoche), vrai téléphone.
 
 **Limites connues :** pas de police. Prix, difficultés et butin partagé (H5) sont provisoires.
 

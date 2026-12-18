@@ -10,7 +10,7 @@ local REQUIRED: { [string]: { string } } = {
 	Door = { "Id", "InteractionId" },
 	Spawn = { "Id", "Type" },
 	PedNode = { "Id", "Links" },
-	NpcSpawn = { "Id", "Profile", "NodeId" },
+	NpcSpawn = { "Id", "Profile" },
 	ResidentZone = { "Id", "Profile" },
 	LootSpawn = { "Id", "BuildingId", "LootTable" },
 }

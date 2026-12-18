@@ -9,16 +9,20 @@ local Items = require(ReplicatedStorage.Config.Items)
 local LootTables = require(ReplicatedStorage.Config.LootTables)
 local Minigames = require(ReplicatedStorage.Config.Minigames)
 local Npcs = require(ReplicatedStorage.Config.Npcs)
+local Vendors = require(ReplicatedStorage.Config.Vendors)
 local LootRoller = require(script.Parent.Parent.Domain.LootRoller)
+local PasserbyPlanner = require(script.Parent.Parent.Domain.PasserbyPlanner)
 local InteractionService = require(script.Parent.InteractionService)
 local MinigameService = require(script.Parent.MinigameService)
 local GameEvents = require(script.Parent.GameEvents)
 local PlayerService = require(script.Parent.PlayerService)
 local RigFactory = require(script.Parent.RigFactory)
+local findGround = require(script.Parent.findGround)
 
 local FLEE_SPEED = 18
 local ARRIVE_DISTANCE = 3
-local WALK_TIMEOUT = 20
+local MIN_WALK_TIMEOUT = 20
+local VENDOR_SEARCH_DISTANCE = 20 -- un vendeur placé par la carte sert le marqueur voisin
 local BEHIND_LIMIT = 0.2 -- produit scalaire maximal avec le regard du passant
 local GUARANTEED_FLAG = "first_theft_done"
 
@@ -64,8 +68,9 @@ local function walkTo(npc: Npc, nodeId: string)
 	local destination = nodes[nodeId].position
 	npc.humanoid.WalkSpeed = if mode == "flee" then FLEE_SPEED else npc.profile.walkSpeed
 	playOnly(npc, if mode == "flee" then "run" else "walk")
+	local timeout = math.max(MIN_WALK_TIMEOUT, 2 * (destination - npc.root.Position).Magnitude / npc.humanoid.WalkSpeed)
 	local started, lastOrder = os.clock(), -math.huge
-	while npc.mode == mode and npc.model.Parent and os.clock() - started < WALK_TIMEOUT do
+	while npc.mode == mode and npc.model.Parent and os.clock() - started < timeout do
 		local offset = destination - npc.root.Position
 		if Vector2.new(offset.X, offset.Z).Magnitude < ARRIVE_DISTANCE then
 			npc.nodeId = nodeId
@@ -77,7 +82,7 @@ local function walkTo(npc: Npc, nodeId: string)
 		end
 		task.wait(0.1)
 	end
-	if os.clock() - started >= WALK_TIMEOUT then
+	if os.clock() - started >= timeout then
 		npc.model:PivotTo(CFrame.new(destination + Vector3.new(0, 3, 0)))
 		npc.nodeId = nodeId
 	end
@@ -157,14 +162,9 @@ local function pickpocket(player: Player, marker: BasePart): string?
 	return "Vol annulé."
 end
 
-local function spawnPasserby(marker: BasePart)
-	local profile = Npcs[marker:GetAttribute("Profile") :: string]
-	local nodeId = marker:GetAttribute("NodeId") :: string
-	if not profile or not nodes[nodeId] then
-		warn(`[Passants] {marker:GetFullName()} : Profile ou NodeId inconnu`)
-		return
-	end
-	local model, root, humanoid = RigFactory.create("Passerby", profile.shirt, profile.trousers, marker.CFrame)
+local function spawnPasserby(profileName: string, nodeId: string, position: Vector3)
+	local profile = Npcs[profileName]
+	local model, root, humanoid = RigFactory.create("Passerby", profile.shirt, profile.trousers, CFrame.new(findGround(position)))
 	root:SetNetworkOwner(nil)
 	local npc: Npc = {
 		model = model, root = root, humanoid = humanoid, profile = profile,
@@ -182,14 +182,21 @@ local function spawnPasserby(marker: BasePart)
 	task.spawn(live, npc)
 end
 
--- Le vendeur se tient devant le marqueur et regarde le joueur.
-local function spawnVendor(marker: BasePart)
-	local position = marker.Position + marker.CFrame.LookVector * 3
-	local ground = Vector3.new(position.X, marker.Position.Y - marker.Size.Y / 2, position.Z)
-	local _, root, humanoid = RigFactory.create("Vendor", Color3.fromRGB(95, 80, 60), Color3.fromRGB(45, 45, 45),
-		CFrame.lookAlong(ground, -marker.CFrame.LookVector))
+-- look : direction du regard du vendeur, vers le joueur.
+local function spawnVendor(profileName: string, position: Vector3, look: Vector3)
+	local profile = Vendors[profileName]
+	local _, root, humanoid = RigFactory.create("Vendor", profile.shirt, profile.trousers, CFrame.lookAlong(findGround(position), look))
 	root.Anchored = true
 	RigFactory.loadTrack(humanoid, RigFactory.Idle):Play()
+end
+
+local function hasVendorNearby(position: Vector3, vendorSpawns: { BasePart }): boolean
+	for _, marker in vendorSpawns do
+		if (marker.Position - position).Magnitude < VENDOR_SEARCH_DISTANCE then
+			return true
+		end
+	end
+	return false
 end
 
 function NpcService.start()
@@ -197,13 +204,31 @@ function NpcService.start()
 	for _, marker in CollectionService:GetTagged("PedNode") do
 		nodes[marker:GetAttribute("Id")] = { position = marker.Position, links = string.split(marker:GetAttribute("Links"), ",") }
 	end
+
+	local usedNodes: { string }, vendorSpawns: { BasePart } = {}, {}
 	for _, marker in CollectionService:GetTagged("NpcSpawn") do
-		task.spawn(spawnPasserby, marker)
+		local profileName, nodeId = marker:GetAttribute("Profile") :: string, marker:GetAttribute("NodeId") :: string?
+		if Vendors[profileName] then
+			table.insert(vendorSpawns, marker)
+			task.spawn(spawnVendor, profileName, marker.Position, marker.CFrame.LookVector)
+		elseif Npcs[profileName] and nodeId and nodes[nodeId] then
+			table.insert(usedNodes, nodeId)
+			task.spawn(spawnPasserby, profileName, nodeId, marker.Position)
+		else
+			warn(`[Passants] {marker:GetFullName()} : Profile ou NodeId inconnu`)
+		end
 	end
+	for index, nodeId in PasserbyPlanner(nodes, usedNodes, Balance.AutoPasserbyEveryNodes) do
+		local wealthy = index % Balance.AutoPasserbyWealthyEvery == 0
+		task.spawn(spawnPasserby, if wealthy then "passerby_wealthy" else "passerby_modest", nodeId, nodes[nodeId].position)
+	end
+
+	-- Sans NpcSpawn, le vendeur se tient 3 studs devant le marqueur et regarde le joueur.
 	for _, marker in CollectionService:GetTagged("Interaction") do
 		local interactionType = marker:GetAttribute("Type")
-		if interactionType == "fence" or interactionType == "vendor" then
-			task.spawn(spawnVendor, marker)
+		if (interactionType == "fence" or interactionType == "vendor") and not hasVendorNearby(marker.Position, vendorSpawns) then
+			local look = marker.CFrame.LookVector
+			task.spawn(spawnVendor, if interactionType == "fence" then "fence" else "vendor_tools", marker.Position + look * 3, -look)
 		end
 	end
 end

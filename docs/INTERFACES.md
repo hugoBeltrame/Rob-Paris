@@ -41,9 +41,9 @@ Workspace
 | `Interaction` | `Id`, `Type` (`door`, `window`, `vendor`, `fence`, `atm`, `loot_container`, `metro_gate`), `BuildingId` ou `DistrictId` | `LockTier`, `LootTable` (conteneurs), `ActionText`, `ObjectText`, `IgnoreLineOfSight` | Point où apparaît l'invite « E » |
 | `Door` (sur le Model de porte) | `Id`, `InteractionId` | `HingeSide` (`Left` par défaut, ou `Right`) | Le gameplay anime l'état de la porte (verrouillée, ouverte, fermée) ; Colin fournit un `PrimaryPart` et une charnière |
 | `Spawn` | `Id`, `Type` (`initial`, `prison_release`, `respawn`, `interior_exit`) | `DistrictId` | Apparition, sortie de prison, reprise |
-| `LootSpawn` | `Id`, `BuildingId`, `LootTable` | `Size` | Objets à voler dans un intérieur |
-| `NpcSpawn` | `Id`, `Profile`, `NodeId` (un `PedNode`) | — | Passants |
-| `ResidentZone` | `Id`, `Profile` | `BuildingId` | Zone où se promène un habitant ; tout joueur dedans est un intrus. Base de la zone au niveau du sol. Profil : `resident_calm` |
+| `LootSpawn` | `Id`, `BuildingId`, `LootTable` | `Size` | Objets à voler dans un intérieur ; le jeu pose une forme provisoire sur la surface sous le marqueur |
+| `NpcSpawn` | `Id`, `Profile` | `NodeId` (un `PedNode`, obligatoire pour un passant) | Passants (`passerby_modest`, `passerby_wealthy`) et vendeurs immobiles (`fence`, `vendor_tools`) |
+| `ResidentZone` | `Id`, `Profile` | `BuildingId` | Zone où se promène un habitant ; tout joueur dedans est un intrus. Base de la zone au niveau du sol. Profil : `resident_modest` |
 | `PedNode`, `PoliceNode` | `Id`, `Links` (liste d'Id séparés par des virgules) | — | Graphe de navigation des IA |
 | `VehicleNode` | `Id`, `Links`, `SpeedLimit` | — | Circulation |
 | `RoadNode` | `Id`, `Links`, `RoadName` | — | GPS et mini-carte |
@@ -70,7 +70,10 @@ Chaque événement porte un identifiant de transaction unique, pour qu'aucune r�
 
 Utilisé dans `Workspace.TestScene`, à valider par Colin comme le reste :
 
-- **Porte :** le marqueur est devant la porte, côté extérieur, et son LookVector pointe vers l'intérieur. Depuis l'intérieur, on peut toujours sortir. Mettre `IgnoreLineOfSight = true`, sinon l'invite est cachée par la porte une fois à l'intérieur.
-- **Vendeurs (`fence`, `vendor`) :** le marqueur est posé au sol, là où se tient le joueur. Le PNJ apparaît 3 studs devant et regarde le joueur.
+- **Porte :** le marqueur est devant la porte, côté extérieur, et son LookVector pointe vers l'intérieur. Depuis l'intérieur, on peut toujours sortir. L'invite reste visible des deux côtés sans attribut supplémentaire.
+- **Vendeurs (`fence`, `vendor`) :** le marqueur est posé au sol, là où se tient le joueur. Le PNJ apparaît 3 studs devant et regarde le joueur, sauf si un `NpcSpawn` de vendeur est à moins de 20 studs : il se tient alors à cet endroit.
 - **Conteneurs :** le marqueur est devant le meuble, pas dedans.
 - Tags vérifiés au démarrage : `District`, `Building`, `Interaction`, `Door`, `Spawn`, `LootSpawn`, `PedNode`, `NpcSpawn`. Les erreurs s'affichent dans la sortie avec le préfixe `[Carte]`.
+- **Conteneur sans `LootTable` :** butin par défaut (`default_container`).
+- **Passants automatiques :** un réseau de `PedNode` sans `NpcSpawn` de passant en reçoit un tous les 2 nœuds.
+- **Départ :** les joueurs apparaissent sur le `Spawn` de type `initial`. Pour démarrer dans la scène de test, mettre l'attribut `StartHere` à `true` sur `Workspace.TestScene`.

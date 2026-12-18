@@ -19,5 +19,7 @@ Avant de prendre une tâche, vérifie qu'elle n'est pas déjà attribuée et met
 | T1.8 | Mini-jeu de crochetage et porte synchronisée | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T1.3, T1.7 | — |
 | T1.9 | Blockout La Chapelle (rues, maison, ruelle, boutique) | Colin | à faire | `colin/map-la-chapelle` | T0.1, T0.3 | — |
 | T2.1 | Tutoriel guidé en 7 étapes, objectif et flèche | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T1.5 à T1.8 | Adapter au quartier réel |
-| T2.2 | Sauvegarde DataStore avec verrou de session | Claude (Hugo) | en cours | `gameplay/scripts-setup` | T1.4 | Activer l'accès de Studio aux API, puis tester la reprise |
-| T2.3 | Habitants des maisons (perception, fuite, signalement) et niveau de recherche | Claude (Hugo) | en cours | `gameplay/scripts-setup` | T1.8 | Rejouer les vols ratés et le tutoriel avec l'habitant |
+| T2.2 | Sauvegarde DataStore avec verrou de session | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T1.4 | Tester avec 2 joueurs |
+| T2.3 | Habitants des maisons (perception, fuite, signalement) et niveau de recherche | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T1.8 | — |
+| T2.4 | Gameplay branché sur la carte Barbès / La Chapelle | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T1.9 | Corriger `kitchen` dans `bld_lch_house_01` (Colin) |
+| T2.5 | Portiques de métro (`metro_gate`) | Claude (Hugo) | à faire | — | T1.9 | — |
