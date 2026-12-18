@@ -5,9 +5,8 @@ return {
 	SatchelCapacity = 6,
 	LootContainerRefillSeconds = 120,
 	TestCashAmount = 50,
-	PickpocketCooldownSeconds = 30, -- avant de pouvoir revoler le même passant
 	FleeSeconds = 6,
 	AutoPasserbyEveryNodes = 2, -- réseaux piétons sans NpcSpawn de passant
-	AutoPasserbyWealthyEvery = 4, -- un passant aisé sur quatre
+	AutoPasserbyProfiles = { "passerby_modest", "passerby_student", "passerby_tourist", "passerby_wealthy" }, -- à tour de rôle
 	DoorRelockSeconds = 120,
 }

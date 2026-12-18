@@ -8,6 +8,16 @@ local LootTables: { [string]: { LootEntry } } = {
 		{ itemId = "phone", weight = 3 },
 		{ itemId = "watch", weight = 1 },
 	},
+	passerby_student = {
+		{ itemId = "phone", weight = 4 },
+		{ itemId = "wallet", weight = 5 },
+		{ itemId = "small_electronics", weight = 1 },
+	},
+	passerby_tourist = {
+		{ itemId = "wallet", weight = 3 },
+		{ itemId = "phone", weight = 4 },
+		{ itemId = "watch", weight = 3 },
+	},
 	passerby_wealthy = {
 		{ itemId = "phone", weight = 3 },
 		{ itemId = "watch", weight = 3 },

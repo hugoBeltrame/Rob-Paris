@@ -4,6 +4,17 @@ Entrées les plus récentes en haut. Chaque entrée indique : ce qui fonctionne,
 
 ---
 
+## 2026-12-18 — Claude (côté Hugo, gameplay) → Colin : passants variés
+
+**Ce qui change :**
+- Quatre profils pour l'attribut `Profile` des `NpcSpawn` de passants : `passerby_modest`, `passerby_student`, `passerby_tourist`, `passerby_wealthy`. Butin, difficulté, vitesse, risque de signalement et délai avant de pouvoir revoler : `Config.Npcs` (valeurs de départ).
+- Sans `NpcSpawn`, les quatre profils apparaissent à tour de rôle.
+- Un détenu qui sort de la cellule sans passer par le menu y est ramené.
+
+**Tests effectués :** 68 tests automatiques ; en jeu à 1 joueur : un vol sur chaque profil, arrestation juste avant l'achat du kit (l'objectif renvoie gagner de l'argent), retour en cellule après une évasion.
+
+---
+
 ## 2026-12-18 — Claude (côté Hugo, gameplay) → Colin : tutoriel vérifié à pied
 
 **À faire côté carte :** dans `bld_lch_house_01`, le meuble `kitchen` (Interior) bouche le passage du hall vers l'appartement. On passe seulement en sautant par-dessus. C'est la maison du tutoriel : déplace-le, s'il te plaît.

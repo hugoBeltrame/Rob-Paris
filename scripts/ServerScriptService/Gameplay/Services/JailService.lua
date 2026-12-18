@@ -17,6 +17,7 @@ local Notify = ReplicatedStorage.Remotes.Notify
 
 local TEMPORARY_POSITION = Vector3.new(-600, 20, 600)
 local ROOM = Vector3.new(22, 12, 18)
+local MAX_CELL_DISTANCE = 30 -- au-delà, le détenu est ramené en cellule
 local RELEASE_TYPES = { initial = true, respawn = true, prison_release = true }
 
 local JailService = {}
@@ -61,16 +62,23 @@ end
 local function hold(player: Player)
 	jailed[player] = true
 	moveCharacter(player, cell)
+	local finished = false
 	while jailed[player] and player.Parent == Players do
+		local character = player.Character
+		if character and (character:GetPivot().Position - cell.Position).Magnitude > MAX_CELL_DISTANCE then
+			moveCharacter(player, cell)
+		end
 		local remaining = PlayerService.getJailSeconds(player)
 		player:SetAttribute("Jail", remaining)
-		if remaining <= 0 then
+		if remaining <= 0 and not finished then
+			finished = true
 			Notify:FireClient(player, "Peine terminée : choisis où sortir.")
 			TradeService.open(player, exitMarker)
-			return
 		end
 		task.wait(1)
-		PlayerService.setJailSeconds(player, remaining - 1)
+		if jailed[player] and remaining > 0 then
+			PlayerService.setJailSeconds(player, remaining - 1)
+		end
 	end
 end
 

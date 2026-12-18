@@ -28,7 +28,7 @@ local GUARANTEED_FLAG = "first_theft_done"
 
 type Node = { position: Vector3, links: { string } }
 type Npc = {
-	model: Model, root: BasePart, humanoid: Humanoid, profile: typeof(Npcs.passerby_modest),
+	model: Model, root: BasePart, humanoid: Humanoid, profile: Npcs.Profile,
 	mode: "walk" | "held" | "flee", nodeId: string, loot: string?, threat: Vector3,
 	fleeUntil: number, tracks: { [string]: AnimationTrack },
 }
@@ -103,7 +103,7 @@ end
 
 local function pausePickpocket(npc: Npc)
 	InteractionService.setEnabled(npc.root, false)
-	task.delay(Balance.PickpocketCooldownSeconds, function()
+	task.delay(npc.profile.cooldownSeconds, function()
 		if npc.model.Parent then
 			InteractionService.setEnabled(npc.root, true)
 		end
@@ -178,6 +178,7 @@ local function spawnPasserby(profileName: string, nodeId: string, position: Vect
 	npcs[root] = npc
 	root:SetAttribute("Type", "pickpocket")
 	root:SetAttribute("IgnoreLineOfSight", true)
+	root:SetAttribute("ObjectText", profile.name)
 	InteractionService.addMarker(root)
 	task.spawn(live, npc)
 end
@@ -219,8 +220,8 @@ function NpcService.start()
 		end
 	end
 	for index, nodeId in PasserbyPlanner(nodes, usedNodes, Balance.AutoPasserbyEveryNodes) do
-		local wealthy = index % Balance.AutoPasserbyWealthyEvery == 0
-		task.spawn(spawnPasserby, if wealthy then "passerby_wealthy" else "passerby_modest", nodeId, nodes[nodeId].position)
+		local profiles = Balance.AutoPasserbyProfiles
+		task.spawn(spawnPasserby, profiles[(index - 1) % #profiles + 1], nodeId, nodes[nodeId].position)
 	end
 
 	-- Sans NpcSpawn, le vendeur se tient 3 studs devant le marqueur et regarde le joueur.

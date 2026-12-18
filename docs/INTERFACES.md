@@ -42,7 +42,7 @@ Workspace
 | `Door` (sur le Model de porte) | `Id`, `InteractionId` | `HingeSide` (`Left` par défaut, ou `Right`) | Le gameplay anime l'état de la porte (verrouillée, ouverte, fermée) ; Colin fournit un `PrimaryPart` et une charnière |
 | `Spawn` | `Id`, `Type` (`initial`, `prison_cell`, `prison_release`, `respawn`, `interior_exit`) | `DistrictId`, `DisplayName` (nom affiché) | Apparition, sortie de prison, reprise |
 | `LootSpawn` | `Id`, `BuildingId`, `LootTable` | `Size` | Objets à voler dans un intérieur ; le jeu pose une forme provisoire sur la surface sous le marqueur |
-| `NpcSpawn` | `Id`, `Profile` | `NodeId` (un `PedNode`, obligatoire pour un passant) | Passants (`passerby_modest`, `passerby_wealthy`) et vendeurs immobiles (`fence`, `vendor_tools`) |
+| `NpcSpawn` | `Id`, `Profile` | `NodeId` (un `PedNode`, obligatoire pour un passant) | Passants (`passerby_modest`, `passerby_student`, `passerby_tourist`, `passerby_wealthy`) et vendeurs immobiles (`fence`, `vendor_tools`) |
 | `ResidentZone` | `Id`, `Profile` | `BuildingId` | Zone où se promène un habitant ; tout joueur dedans est un intrus. Base de la zone au niveau du sol. Profil : `resident_modest` |
 | `PedNode`, `PoliceNode` | `Id`, `Links` (liste d'Id séparés par des virgules) | — | Graphe de navigation des IA |
 | `VehicleNode` | `Id`, `Links`, `SpeedLimit` | — | Circulation |
