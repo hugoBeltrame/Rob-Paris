@@ -12,7 +12,7 @@ Entrées les plus récentes en haut. Chaque entrée indique : ce qui fonctionne,
 
 **Tests effectués :** 45 tests automatiques ; étapes 2 à 7 du tutoriel sur la carte, à 1 joueur, par un script qui se téléporte entre les lieux (argent de test pour payer le kit, téléportation dans l'appartement) ; reprise d'une partie sauvegardée.
 
-**Non testé :** 2 joueurs, vraie manette, vrai téléphone, parcours entier à pied.
+**Non testé :** 2 joueurs, vraie manette, vrai téléphone, parcours entier à pied, alerte de la police après un vol raté (tirage jamais tombé en test).
 
 **Pas encore fait :** `metro_gate` n'a pas d'action, `MetroStation` et `RoadNode` ne sont pas utilisés.
 
