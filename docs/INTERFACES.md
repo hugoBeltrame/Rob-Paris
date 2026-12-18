@@ -1,0 +1,66 @@
+# Contrats carte ↔ gameplay — brouillon v0
+
+> Statut : **proposition**, à valider par Hugo et Colin avant implémentation (CLAUDE.md §2.4).
+> Principe : la carte (Colin) place des **marqueurs nommés avec des attributs Roblox**. Le gameplay (Hugo) les découvre au démarrage du serveur via des dossiers et des tags `CollectionService`. Le gameplay ne dépend jamais de la géométrie interne d'un bâtiment, et la carte ne contient aucun script de gameplay.
+
+## 1. Conventions générales
+
+| Sujet | Convention |
+|---|---|
+| Unité | 1 stud Roblox. Échelle de référence : 1 stud ≈ 0,28 m (personnage R15 ≈ 5,5 studs). **À valider** |
+| Axes | Y vers le haut. Le nord de Paris correspond à −Z (à confirmer sur le plan) |
+| Identifiants | `snake_case` ASCII, stables, préfixés par leur type : `district_la_chapelle`, `bld_lch_house_01`, `int_lch_house_01_front_door` |
+| Marqueurs | `Part` invisible, ancrée, `CanCollide=false`, `CanQuery=false`, `Transparency=1`. Le **devant** du marqueur (LookVector) indique la direction dans laquelle le joueur ou le PNJ fait face |
+| Données | Attributs Roblox sur le marqueur (`Id`, `Type`, …), jamais encodées seulement dans le nom |
+| Tags | Un tag `CollectionService` par type de marqueur (liste ci-dessous) |
+| Validation | Au démarrage, un script serveur vérifie les ID manquants, les doublons et les références cassées, puis affiche une erreur claire dans la sortie |
+
+## 2. Arborescence proposée dans le Workspace
+
+```
+Workspace
+└── World                      (propriété de Colin)
+    ├── Districts/<DistrictId>/
+    │   ├── Geometry/          (rues, façades, décor : libre pour Colin)
+    │   ├── Bounds/            (volumes du quartier)
+    │   ├── Buildings/<BuildingId>/
+    │   │   ├── Exterior/
+    │   │   ├── Interior/      (peut être chargé à la demande plus tard)
+    │   │   └── Markers/       (interactions, butin, habitants)
+    │   ├── Markers/           (spawns, vendeurs, ATM, PNJ, police)
+    │   └── Navigation/        (nœuds piétons, véhicules, police)
+    └── Metro/<StationId>/
+```
+
+## 3. Types de marqueurs
+
+| Tag | Attributs obligatoires | Attributs optionnels | Usage |
+|---|---|---|---|
+| `District` (sur un volume dans `Bounds/`) | `Id`, `DisplayName`, `RecommendedLevel` | `Priority` (chevauchements) | Message de quartier, difficulté |
+| `Building` (sur le Model) | `Id`, `Type` (`house_modest`, `house_rich`, `shop`, `convenience_store`, …), `DistrictId` | `InteriorId` | Cambriolage, entrée et sortie |
+| `Interaction` | `Id`, `Type` (`door`, `window`, `vendor`, `fence`, `atm`, `loot_container`, `metro_gate`), `BuildingId` ou `DistrictId` | `LockTier`, `Conditions` | Point où apparaît l'invite « E » |
+| `Door` (sur le Model de porte) | `Id`, `InteractionId` | `HingeSide` | Le gameplay anime l'état de la porte (verrouillée, ouverte, fermée) ; Colin fournit un `PrimaryPart` et une charnière |
+| `Spawn` | `Id`, `Type` (`initial`, `prison_release`, `respawn`, `interior_exit`) | `DistrictId` | Apparition, sortie de prison, reprise |
+| `LootSpawn` | `Id`, `BuildingId`, `LootTable` | `Size` | Objets à voler dans un intérieur |
+| `NpcSpawn` / `ResidentZone` | `Id`, `Profile` | `BuildingId` | Passants, habitants |
+| `PedNode`, `PoliceNode` | `Id`, `Links` (liste d'Id séparés par des virgules) | — | Graphe de navigation des IA |
+| `VehicleNode` | `Id`, `Links`, `SpeedLimit` | — | Circulation |
+| `RoadNode` | `Id`, `Links`, `RoadName` | — | GPS et mini-carte |
+| `MetroStation` | `Id`, `DisplayName`, `Lines` (`"2,12"`), `ArrivalSpawnId` | — | Téléportation en métro |
+| `AnimAnchor` | `Id`, `ForInteractionId` | — | Position et orientation exactes du joueur pendant l'animation |
+
+## 4. Données du côté gameplay (propriété de Hugo)
+
+ModuleScripts Luau centralisés dans `ReplicatedStorage/Config/` (copie texte dans `scripts/`) : objets, tables de butin, prix, niveaux des quartiers, difficulté des mini-jeux, police. La carte n'y écrit pas. Elle référence seulement les ID (`LootTable = "lch_house_modest"`).
+
+## 5. Événements de jeu (serveur)
+
+`TheftSucceeded`, `TheftFailed`, `LootCollected`, `SaleCompleted`, `PurchaseCompleted`, `DoorUnlocked`, `DistrictChanged`, `WantedChanged`, `ArrestCompleted`, `MetroTravelCompleted`, `TutorialStepCompleted`.
+Chaque événement porte un identifiant de transaction unique, pour qu'aucune récompense ni pénalité ne soit appliquée deux fois.
+
+## 6. Questions ouvertes pour Colin
+
+1. L'échelle de 1 stud ≈ 0,28 m te convient-elle ?
+2. Préfères-tu les attributs Roblox (proposé) ou des données séparées (table Luau qui pointe vers des positions) ?
+3. Les intérieurs : sont-ils dans le même Workspace (sous le bâtiment) ou dans une zone à part, avec une téléportation à l'entrée ?
+4. Un dossier par quartier dans Team Create te convient-il pour éviter les conflits ?
