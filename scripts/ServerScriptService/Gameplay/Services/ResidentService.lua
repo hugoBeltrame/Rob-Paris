@@ -23,7 +23,7 @@ local PAUSE = NumberRange.new(1.5, 4)
 type Resident = {
 	zone: BasePart, root: BasePart, humanoid: Humanoid, model: Model, profile: Profiles.Profile,
 	tracks: { [string]: AnimationTrack }, label: TextLabel,
-	suspicion: { [Player]: number }, alarmed: boolean, threat: Vector3,
+	suspicion: { [Player]: number }, reported: { [Player]: boolean }, alarmed: boolean, threat: Vector3,
 }
 
 local ResidentService = {}
@@ -110,7 +110,8 @@ end
 local function raiseAlarm(resident: Resident, player: Player, position: Vector3)
 	resident.alarmed = true
 	resident.threat = position
-	table.clear(resident.suspicion)
+	resident.suspicion[player] = nil
+	resident.reported[player] = true
 	resident.label.Text = "Au voleur !"
 	GameEvents.fire("CrimeReported", player, { kind = "burglary" })
 	Notify:FireClient(player, "Repéré ! L'habitant appelle la police.")
@@ -134,6 +135,9 @@ local function watch(resident: Resident)
 			lastIntruder = os.clock()
 			if resident.alarmed then
 				resident.threat = position
+			end
+			-- Chaque intrus est signalé une seule fois par alerte.
+			if resident.reported[player] then
 				continue
 			end
 			local offset = position - resident.root.Position
@@ -150,6 +154,7 @@ local function watch(resident: Resident)
 		if resident.alarmed then
 			if os.clock() - lastIntruder > CALM_SECONDS then
 				resident.alarmed = false
+				table.clear(resident.reported)
 				resident.label.Text = ""
 			end
 		else
@@ -174,7 +179,7 @@ local function spawnResident(zone: BasePart)
 			walk = RigFactory.loadTrack(humanoid, RigFactory.Walk),
 			run = RigFactory.loadTrack(humanoid, RigFactory.Run),
 		},
-		label = RigFactory.addLabel(root, ""), suspicion = {}, alarmed = false, threat = root.Position,
+		label = RigFactory.addLabel(root, ""), suspicion = {}, reported = {}, alarmed = false, threat = root.Position,
 	}
 	RigFactory.playOnly(resident.tracks, "idle")
 	task.spawn(wander, resident)
