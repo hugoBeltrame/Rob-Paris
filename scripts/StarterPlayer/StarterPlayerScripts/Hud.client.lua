@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local Items = require(ReplicatedStorage:WaitForChild("Config"):WaitForChild("Items"))
+local Wanted = require(ReplicatedStorage:WaitForChild("Config"):WaitForChild("Wanted"))
 local UiStyle = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UiStyle"))
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local toggleAction = ReplicatedStorage:WaitForChild("Inputs"):WaitForChild("PlayContext"):WaitForChild("ToggleSatchel") :: InputAction
@@ -65,6 +66,25 @@ padding.PaddingRight = UDim.new(0, 8)
 padding.PaddingTop = UDim.new(0, 6)
 padding.PaddingBottom = UDim.new(0, 6)
 padding.Parent = list
+
+local wantedLabel = Instance.new("TextLabel")
+wantedLabel.Name = "Wanted"
+wantedLabel.LayoutOrder = 0
+wantedLabel.Size = UDim2.new(1, 0, 0, 30)
+wantedLabel.Visible = false
+style(wantedLabel)
+setText(wantedLabel, 14, UiStyle.Accent)
+wantedLabel.Parent = column
+
+local function renderWanted()
+	local level = (Players.LocalPlayer:GetAttribute("Wanted") :: number?) or 0
+	wantedLabel.Visible = level > 0
+	if level > 0 then
+		wantedLabel.Text = `Recherche : {Wanted.Names[level]} {string.rep("●", level)}{string.rep("○", #Wanted.Names - level)}`
+	end
+end
+Players.LocalPlayer:GetAttributeChangedSignal("Wanted"):Connect(renderWanted)
+renderWanted()
 
 local toast = Instance.new("TextLabel")
 toast.Name = "Toast"

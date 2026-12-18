@@ -15,6 +15,8 @@ local MinigameService = require(script.Parent.Services.MinigameService)
 local NpcService = require(script.Parent.Services.NpcService)
 local TradeService = require(script.Parent.Services.TradeService)
 local TutorialService = require(script.Parent.Services.TutorialService)
+local ResidentService = require(script.Parent.Services.ResidentService)
+local WantedService = require(script.Parent.Services.WantedService)
 
 InteractionService.start()
 MinigameService.start()
@@ -52,5 +54,7 @@ for _, marker in CollectionService:GetTagged("Interaction") do
 	end
 end
 NpcService.start()
+WantedService.start()
+ResidentService.start()
 TutorialService.start()
 PlayerService.start() -- en dernier : tout doit être prêt quand une partie se charge

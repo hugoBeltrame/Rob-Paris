@@ -1,0 +1,7 @@
+--!strict
+-- Niveau de recherche. Valeurs provisoires.
+return {
+	Names = { "Faible", "Moyen", "Élevé", "Critique" },
+	DecaySeconds = 45, -- sans nouveau délit, le niveau baisse d'un cran
+	Crimes = { pickpocket = 1, burglary = 2 } :: { [string]: number },
+}

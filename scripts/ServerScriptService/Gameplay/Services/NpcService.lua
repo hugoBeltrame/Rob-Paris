@@ -1,9 +1,7 @@
 --!strict
 -- Passants qui suivent les nœuds PedNode, vol à la tire, et vendeurs immobiles.
 local CollectionService = game:GetService("CollectionService")
-local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Workspace = game:GetService("Workspace")
 
 local Balance = require(ReplicatedStorage.Config.Balance)
 local InteractionConfig = require(ReplicatedStorage.Config.Interaction)
@@ -16,12 +14,8 @@ local InteractionService = require(script.Parent.InteractionService)
 local MinigameService = require(script.Parent.MinigameService)
 local GameEvents = require(script.Parent.GameEvents)
 local PlayerService = require(script.Parent.PlayerService)
+local RigFactory = require(script.Parent.RigFactory)
 
--- Animations standard de Roblox, en attendant les nôtres.
-local IDLE_ANIMATION = "rbxassetid://507766388"
-local WALK_ANIMATION = "rbxassetid://507777826"
-local RUN_ANIMATION = "rbxassetid://507767714"
-local SKIN_TONES = { Color3.fromRGB(241, 206, 176), Color3.fromRGB(198, 145, 105), Color3.fromRGB(112, 74, 52) }
 local FLEE_SPEED = 18
 local ARRIVE_DISTANCE = 3
 local WALK_TIMEOUT = 20
@@ -39,59 +33,13 @@ local NpcService = {}
 local nodes: { [string]: Node } = {}
 local npcs: { [BasePart]: Npc } = {}
 local random = Random.new()
-local folder: Folder
-
-local function createRig(name: string, shirt: Color3, trousers: Color3, pivot: CFrame): Model
-	local skin = SKIN_TONES[random:NextInteger(1, #SKIN_TONES)]
-	local description = Instance.new("HumanoidDescription")
-	description.HeadColor = skin
-	description.LeftArmColor = shirt
-	description.RightArmColor = shirt
-	description.TorsoColor = shirt
-	description.LeftLegColor = trousers
-	description.RightLegColor = trousers
-	local model = Players:CreateHumanoidModelFromDescriptionAsync(description, Enum.HumanoidRigType.R15)
-	model.Name = name
-	local humanoid = model:FindFirstChildOfClass("Humanoid") :: Humanoid
-	humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
-	model:PivotTo(pivot + Vector3.new(0, 3, 0))
-	model.Parent = folder
-	return model
-end
-
-local function loadTrack(humanoid: Humanoid, id: string): AnimationTrack
-	local animation = Instance.new("Animation")
-	animation.AnimationId = id
-	local track = (humanoid:FindFirstChildOfClass("Animator") :: Animator):LoadAnimation(animation)
-	track.Looped = true
-	return track
-end
 
 local function playOnly(npc: Npc, name: string)
-	for key, track in npc.tracks do
-		if key == name and not track.IsPlaying then
-			track:Play()
-		elseif key ~= name and track.IsPlaying then
-			track:Stop()
-		end
-	end
+	RigFactory.playOnly(npc.tracks, name)
 end
 
 local function say(npc: Npc, text: string, seconds: number)
-	local billboard = Instance.new("BillboardGui")
-	billboard.Size = UDim2.fromOffset(140, 36)
-	billboard.StudsOffset = Vector3.new(0, 3.5, 0)
-	billboard.AlwaysOnTop = true
-	local label = Instance.new("TextLabel")
-	label.Size = UDim2.fromScale(1, 1)
-	label.BackgroundTransparency = 1
-	label.Font = Enum.Font.GothamBold
-	label.TextSize = 22
-	label.TextColor3 = Color3.new(1, 1, 1)
-	label.TextStrokeTransparency = 0
-	label.Text = text
-	label.Parent = billboard
-	billboard.Parent = npc.root
+	local billboard = RigFactory.addLabel(npc.root, text).Parent :: Instance
 	task.delay(seconds, billboard.Destroy, billboard)
 end
 
@@ -199,6 +147,10 @@ local function pickpocket(player: Player, marker: BasePart): string?
 			npc.fleeUntil = os.clock() + Balance.FleeSeconds
 			npc.mode = "flee"
 		end)
+		if random:NextNumber() < npc.profile.reportChance then
+			GameEvents.fire("CrimeReported", player, { kind = "pickpocket" })
+			return "Raté ! Le passant appelle la police."
+		end
 		return "Raté ! Le passant t'a remarqué."
 	end
 	npc.mode = "walk"
@@ -212,17 +164,15 @@ local function spawnPasserby(marker: BasePart)
 		warn(`[Passants] {marker:GetFullName()} : Profile ou NodeId inconnu`)
 		return
 	end
-	local model = createRig("Passerby", profile.shirt, profile.trousers, marker.CFrame)
-	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart
-	local humanoid = model:FindFirstChildOfClass("Humanoid") :: Humanoid
+	local model, root, humanoid = RigFactory.create("Passerby", profile.shirt, profile.trousers, marker.CFrame)
 	root:SetNetworkOwner(nil)
 	local npc: Npc = {
 		model = model, root = root, humanoid = humanoid, profile = profile,
 		mode = "walk", nodeId = nodeId, loot = nil, threat = root.Position, fleeUntil = 0,
 		tracks = {
-			idle = loadTrack(humanoid, IDLE_ANIMATION),
-			walk = loadTrack(humanoid, WALK_ANIMATION),
-			run = loadTrack(humanoid, RUN_ANIMATION),
+			idle = RigFactory.loadTrack(humanoid, RigFactory.Idle),
+			walk = RigFactory.loadTrack(humanoid, RigFactory.Walk),
+			run = RigFactory.loadTrack(humanoid, RigFactory.Run),
 		},
 	}
 	npcs[root] = npc
@@ -236,17 +186,13 @@ end
 local function spawnVendor(marker: BasePart)
 	local position = marker.Position + marker.CFrame.LookVector * 3
 	local ground = Vector3.new(position.X, marker.Position.Y - marker.Size.Y / 2, position.Z)
-	local model = createRig("Vendor", Color3.fromRGB(95, 80, 60), Color3.fromRGB(45, 45, 45),
+	local _, root, humanoid = RigFactory.create("Vendor", Color3.fromRGB(95, 80, 60), Color3.fromRGB(45, 45, 45),
 		CFrame.lookAlong(ground, -marker.CFrame.LookVector))
-	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart
 	root.Anchored = true
-	loadTrack(model:FindFirstChildOfClass("Humanoid") :: Humanoid, IDLE_ANIMATION):Play()
+	RigFactory.loadTrack(humanoid, RigFactory.Idle):Play()
 end
 
 function NpcService.start()
-	folder = Instance.new("Folder")
-	folder.Name = "Npcs"
-	folder.Parent = Workspace
 	InteractionService.registerHandler("pickpocket", pickpocket)
 	for _, marker in CollectionService:GetTagged("PedNode") do
 		nodes[marker:GetAttribute("Id")] = { position = marker.Position, links = string.split(marker:GetAttribute("Links"), ",") }

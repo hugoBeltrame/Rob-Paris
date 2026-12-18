@@ -14,13 +14,15 @@ Entrées les plus récentes en haut. Chaque entrée indique : ce qui fonctionne,
 
 **Ajouté ensuite :** tutoriel guidé en 7 étapes (objectif, flèche, distance) et sauvegarde de la partie.
 
-**Tests effectués :** 39 tests automatiques réussis ; tutoriel joué en entier à 1 joueur ; vol, achat et affichage sur un téléphone simulé (Galaxy A06).
+**Ajouté ensuite (2) :** un habitant par `ResidentZone` (se promène, repère l'intrus, fuit, donne l'alerte) et un niveau de recherche à 4 crans, affiché mais sans police. Vérifié en jeu : promenade, alerte, niveau Moyen, retour au calme, baisse du niveau. Pas encore vérifié : vol raté qui alerte la police, tutoriel complet avec l'habitant dans la maison.
+
+**Tests effectués :** 44 tests automatiques réussis ; tutoriel joué en entier à 1 joueur ; vol, achat et affichage sur un téléphone simulé (Galaxy A06).
 
 **Non testé :** sauvegarde réelle (accès de Studio aux API désactivé), 2 joueurs en même temps, vraie manette (bouton Y pour la sacoche), vrai téléphone.
 
-**Limites connues :** pas de police, pas d'habitants. Prix, difficultés et butin partagé (H5) sont provisoires.
+**Limites connues :** pas de police. Prix, difficultés et butin partagé (H5) sont provisoires.
 
-**Suite :** tester la sauvegarde, habitants, puis police.
+**Suite :** finir les tests des habitants, tester la sauvegarde, puis police.
 
 ---
 

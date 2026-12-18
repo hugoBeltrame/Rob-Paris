@@ -43,7 +43,7 @@ Workspace
 | `Spawn` | `Id`, `Type` (`initial`, `prison_release`, `respawn`, `interior_exit`) | `DistrictId` | Apparition, sortie de prison, reprise |
 | `LootSpawn` | `Id`, `BuildingId`, `LootTable` | `Size` | Objets à voler dans un intérieur |
 | `NpcSpawn` | `Id`, `Profile`, `NodeId` (un `PedNode`) | — | Passants |
-| `ResidentZone` | `Id`, `Profile` | `BuildingId` | Habitants (pas encore utilisé) |
+| `ResidentZone` | `Id`, `Profile` | `BuildingId` | Zone où se promène un habitant ; tout joueur dedans est un intrus. Base de la zone au niveau du sol. Profil : `resident_calm` |
 | `PedNode`, `PoliceNode` | `Id`, `Links` (liste d'Id séparés par des virgules) | — | Graphe de navigation des IA |
 | `VehicleNode` | `Id`, `Links`, `SpeedLimit` | — | Circulation |
 | `RoadNode` | `Id`, `Links`, `RoadName` | — | GPS et mini-carte |

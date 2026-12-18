@@ -11,6 +11,7 @@ local REQUIRED: { [string]: { string } } = {
 	Spawn = { "Id", "Type" },
 	PedNode = { "Id", "Links" },
 	NpcSpawn = { "Id", "Profile", "NodeId" },
+	ResidentZone = { "Id", "Profile" },
 	LootSpawn = { "Id", "BuildingId", "LootTable" },
 }
 -- Attribut de référence -> tag attendu.

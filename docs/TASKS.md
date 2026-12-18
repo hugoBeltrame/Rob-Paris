@@ -20,4 +20,4 @@ Avant de prendre une tâche, vérifie qu'elle n'est pas déjà attribuée et met
 | T1.9 | Blockout La Chapelle (rues, maison, ruelle, boutique) | Colin | à faire | `colin/map-la-chapelle` | T0.1, T0.3 | — |
 | T2.1 | Tutoriel guidé en 7 étapes, objectif et flèche | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T1.5 à T1.8 | Adapter au quartier réel |
 | T2.2 | Sauvegarde DataStore avec verrou de session | Claude (Hugo) | en cours | `gameplay/scripts-setup` | T1.4 | Activer l'accès de Studio aux API, puis tester la reprise |
-| T2.3 | Habitants des maisons (perception, fuite, signalement) | Claude (Hugo) | à faire | — | T1.8 | — |
+| T2.3 | Habitants des maisons (perception, fuite, signalement) et niveau de recherche | Claude (Hugo) | en cours | `gameplay/scripts-setup` | T1.8 | Rejouer les vols ratés et le tutoriel avec l'habitant |
