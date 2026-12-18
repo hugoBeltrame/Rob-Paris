@@ -13,7 +13,7 @@ local Notify = ReplicatedStorage.Remotes.Notify
 export type Handler = (player: Player, marker: BasePart) -> string?
 
 -- Le marqueur est dans l'objet lui-même : la vue serait toujours bloquée.
-local NO_LINE_OF_SIGHT: { [string]: boolean } = { door = true, metro_gate = true }
+local NO_LINE_OF_SIGHT: { [string]: boolean } = { door = true, window = true, metro_gate = true }
 
 local InteractionService = {}
 local handlers: { [string]: Handler } = {}
@@ -79,6 +79,7 @@ function InteractionService.addMarker(marker: BasePart)
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = (marker:GetAttribute("ActionText") :: string?) or texts.action
 	prompt.ObjectText = (marker:GetAttribute("ObjectText") :: string?) or texts.object
+	prompt.HoldDuration = texts.hold or 0
 	prompt.KeyboardKeyCode = Config.KeyboardKey
 	prompt.GamepadKeyCode = Config.GamepadKey
 	prompt.MaxActivationDistance = Config.MaxDistance

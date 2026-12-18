@@ -4,6 +4,20 @@ Entrées les plus récentes en haut. Chaque entrée indique : ce qui fonctionne,
 
 ---
 
+## 2026-12-18 — Claude (côté Hugo, gameplay) → Colin : fenêtres à casser, économie
+
+**Fenêtre :** une vitre se casse sans outil, en maintenant la touche 1,2 s. Plus rapide que la serrure, mais la recherche monte d'un cran, les passants proches réagissent et un habitant de la maison peut appeler la police. La vitre revient après 120 s, jamais sur un joueur. Réglages : `Config.Balance` et `Config.Wanted.Steps`.
+
+**Carte :** nouveau tag `Window`, voir `INTERFACES.md`. Exemple : `Workspace.TestScene.House.WindowPane`. Rien n'a été modifié dans `Workspace.World`.
+
+**Économie :** simulation dans `tools/economy.pl`, résultats et propositions dans `ECONOMY.md`. Les prix et le butin n'ont pas changé. Un tir à blanc ajoute maintenant un seul cran de recherche.
+
+**Testé à 1 joueur, dans la scène de test :** 88 tests automatiques ; vitre cassée, passage à pied avec un petit saut, réparation, habitant alerté ; boutons « Viser », « Baisser » et « Tirer » sur téléphone simulé (Samsung A06).
+
+**Non testé :** 2 joueurs, vrai téléphone, fenêtre sur la vraie carte.
+
+---
+
 ## 2026-12-18 — Claude (côté Hugo, gameplay) → Colin : supérettes
 
 **Nouveau :** braquage fictif de supérette. Au niveau 3, la boutique vend un pistolet factice (300 €, tire à blanc, aucun dégât). Près d'une caisse, maintenir clic droit ou F pour viser le caissier : il panique, puis donne l'argent par tranches tant qu'il est visé. Un tir à blanc (clic gauche ou R) accélère la distribution et fait monter la recherche. L'argent reçu est gardé en cas de fuite. Plafond de 260 € par braquage, puis caisse fermée 5 minutes (1 minute si rien n'a été donné). Un seul joueur à la fois par caisse. Réglages : `Config.Stores`.

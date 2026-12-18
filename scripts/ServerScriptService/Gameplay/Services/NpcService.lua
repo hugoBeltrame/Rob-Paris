@@ -168,8 +168,8 @@ local function lookAt(npc: Npc, position: Vector3)
 	npc.model:PivotTo(CFrame.lookAt(npc.root.Position, Vector3.new(position.X, npc.root.Position.Y, position.Z)))
 end
 
--- Les passants proches d'un vol raté se retournent ; les plus proches s'enfuient.
-local function alertWitnesses(victim: Npc, position: Vector3)
+-- Les passants proches d'un vol raté ou d'une vitre cassée se retournent ; les plus proches s'enfuient.
+local function alertWitnesses(victim: Npc?, position: Vector3)
 	for _, npc in npcs do
 		local distance = (npc.root.Position - position).Magnitude
 		if npc == victim or npc.mode ~= "walk" or npc.drifting or distance > Balance.TheftWitnessDistance then
@@ -311,6 +311,9 @@ function NpcService.getStats(): { [string]: number }
 end
 
 function NpcService.start()
+	GameEvents.on("WindowBroken", function(_, data)
+		alertWitnesses(nil, data.position)
+	end)
 	InteractionService.registerHandler("pickpocket", pickpocket)
 	for _, marker in CollectionService:GetTagged("PedNode") do
 		nodes[marker:GetAttribute("Id")] = { position = marker.Position, links = string.split(marker:GetAttribute("Links"), ",") }

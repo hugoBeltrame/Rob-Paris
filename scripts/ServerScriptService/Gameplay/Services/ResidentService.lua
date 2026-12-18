@@ -7,6 +7,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
+local Balance = require(ReplicatedStorage.Config.Balance)
 local Profiles = require(ReplicatedStorage.Config.Residents)
 local Perception = require(script.Parent.Parent.Domain.Perception)
 local AiActivity = require(script.Parent.AiActivity)
@@ -24,7 +25,7 @@ local PAUSE = NumberRange.new(1.5, 4)
 type Resident = {
 	zone: BasePart, root: BasePart, humanoid: Humanoid, model: Model, profile: Profiles.Profile,
 	tracks: { [string]: AnimationTrack }, label: TextLabel,
-	suspicion: { [Player]: number }, reported: { [Player]: boolean }, alarmed: boolean, threat: Vector3,
+	suspicion: { [Player]: number }, reported: { [Player]: boolean }, alarmed: boolean, heardAt: number, threat: Vector3,
 }
 
 local ResidentService = {}
@@ -157,7 +158,7 @@ local function watch(resident: Resident)
 		end
 		AiActivity.perceptionSeconds += os.clock() - started
 		if resident.alarmed then
-			if os.clock() - lastIntruder > CALM_SECONDS then
+			if os.clock() - math.max(lastIntruder, resident.heardAt) > CALM_SECONDS then
 				resident.alarmed = false
 				table.clear(resident.reported)
 				resident.label.Text = ""
@@ -184,7 +185,7 @@ local function spawnResident(zone: BasePart)
 			walk = RigFactory.loadTrack(humanoid, RigFactory.Walk),
 			run = RigFactory.loadTrack(humanoid, RigFactory.Run),
 		},
-		label = RigFactory.addLabel(root, ""), suspicion = {}, reported = {}, alarmed = false, threat = root.Position,
+		label = RigFactory.addLabel(root, ""), suspicion = {}, reported = {}, alarmed = false, heardAt = -math.huge, threat = root.Position,
 	}
 	RigFactory.playOnly(resident.tracks, "idle")
 	table.insert(residents, resident)
@@ -202,6 +203,16 @@ function ResidentService.getStats(): { [string]: number }
 end
 
 function ResidentService.start()
+	-- Vitre cassée : les habitants de la maison peuvent l'entendre, même sans voir le joueur.
+	GameEvents.on("WindowBroken", function(player, data)
+		for _, resident in residents do
+			if data.buildingId and resident.zone:GetAttribute("BuildingId") == data.buildingId
+				and not resident.reported[player] and random:NextNumber() < Balance.WindowHeardChance then
+				resident.heardAt = os.clock()
+				raiseAlarm(resident, player, data.position)
+			end
+		end
+	end)
 	for _, zone in CollectionService:GetTagged("ResidentZone") do
 		task.spawn(spawnResident, zone)
 	end

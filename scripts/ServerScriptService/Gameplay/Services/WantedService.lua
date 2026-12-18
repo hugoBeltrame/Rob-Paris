@@ -37,7 +37,12 @@ function WantedService.start()
 		end
 		local level = levels[player] or WantedLevel.new(#Config.Names, Config.DecaySeconds)
 		levels[player] = level
-		level:report(Config.Crimes[data.kind] or 1, os.clock())
+		local steps = Config.Steps[data.kind]
+		if steps then
+			level:raise(steps, os.clock())
+		else
+			level:report(Config.Crimes[data.kind] or 1, os.clock())
+		end
 		player:SetAttribute("Wanted", level.level)
 	end)
 	Players.PlayerRemoving:Connect(function(player)

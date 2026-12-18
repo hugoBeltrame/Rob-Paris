@@ -13,4 +13,6 @@ return {
 	AutoPasserbyEveryNodes = 2, -- réseaux piétons sans NpcSpawn de passant
 	AutoPasserbyProfiles = { "passerby_modest", "passerby_student", "passerby_tourist", "passerby_wealthy" }, -- à tour de rôle
 	DoorRelockSeconds = 120,
+	WindowRepairSeconds = 120,
+	WindowHeardChance = 0.7, -- un habitant de la maison entend la vitre et appelle la police
 }

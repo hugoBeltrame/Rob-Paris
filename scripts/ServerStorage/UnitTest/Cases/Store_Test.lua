@@ -71,14 +71,14 @@ return function(t)
 		expect.equal(r:lastReport(), "a")
 		expect.equal(r:lastReport(), nil)
 	end)
-	t.test("configuration : délits et article existent, un tir aggrave la recherche", function()
+	t.test("configuration : délits et article existent, un tir ajoute un seul cran", function()
 		local Stores, Crimes = require(RS.Config.Stores), require(RS.Config.Wanted).Crimes
 		local last = 0
 		for _, report in Stores.Reports do
 			expect.equal(Crimes[report.kind] > last, true)
 			last = Crimes[report.kind]
 		end
-		expect.equal(Crimes.shot > Crimes[Stores.Reports[1].kind], true)
+		expect.equal(require(RS.Config.Wanted).Steps.shot, 1)
 		local found = false
 		for _, product in require(RS.Config.Shop) do
 			found = found or product.id == Stores.RequiredItem

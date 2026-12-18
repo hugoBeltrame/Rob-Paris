@@ -8,6 +8,7 @@ local REQUIRED: { [string]: { string } } = {
 	Building = { "Id", "Type", "DistrictId" },
 	Interaction = { "Id", "Type" },
 	Door = { "Id", "InteractionId" },
+	Window = { "Id", "InteractionId" },
 	Spawn = { "Id", "Type" },
 	PedNode = { "Id", "Links" },
 	NpcSpawn = { "Id", "Profile" },

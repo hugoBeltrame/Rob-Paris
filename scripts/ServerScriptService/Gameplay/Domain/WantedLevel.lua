@@ -17,6 +17,12 @@ function WantedLevel.report(self: WantedLevel, severity: number, now: number)
 	self._lastChange = now
 end
 
+-- Ajoute des crans, quel que soit le niveau actuel.
+function WantedLevel.raise(self: WantedLevel, steps: number, now: number)
+	self.level = math.min(self.level + steps, self._max)
+	self._lastChange = now
+end
+
 -- La police voit le joueur : le niveau ne baisse pas.
 function WantedLevel.refresh(self: WantedLevel, now: number)
 	self._lastChange = now

@@ -88,7 +88,10 @@ local function shoot(player: Player)
 		local label = RigFactory.addLabel(aim.item, "PAN !")
 		label.TextColor3 = Color3.fromRGB(255, 200, 70)
 		task.delay(FLASH_SECONDS, function()
-			(label.Parent :: Instance):Destroy()
+			local sign = label.Parent -- déjà retiré si le joueur a baissé l'arme
+			if sign then
+				sign:Destroy()
+			end
 		end)
 	end
 	GameEvents.fire("CrimeReported", player, { kind = "shot" })
