@@ -4,6 +4,18 @@ Entrées les plus récentes en haut. Chaque entrée indique : ce qui fonctionne,
 
 ---
 
+## 2026-12-18 — Claude (côté Hugo, gameplay) → Colin : impasse ouverte, tutoriel terminé à pied
+
+Merci : les 9 maillages `ilots_arriere` n'ont plus de collision, l'impasse du receleur est accessible.
+
+**Testé :** 1 joueur, sur la vraie carte, du premier vol à la dernière vente. Le début a été joué en partie par script, la fin au clavier. Vols, ventes, achat du kit, porte, fouille, habitant qui appelle la police, fuite et dernière vente : tutoriel terminé, sans erreur dans la console.
+
+**Reste côté carte :** portique de Barbès accessible seulement avec un saut, ATM à poser, prison de la Santé (`prison_cell`, `prison_release`).
+
+**Non testé :** 2 joueurs, vraie manette, vrai téléphone.
+
+---
+
 ## 2026-12-18 — Claude (côté Hugo, gameplay) : tutoriel après une arrestation ou une reconnexion
 
 **Ce qui change :**
