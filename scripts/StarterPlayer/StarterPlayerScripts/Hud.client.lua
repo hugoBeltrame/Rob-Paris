@@ -14,12 +14,17 @@ local toggleAction = ReplicatedStorage:WaitForChild("Inputs"):WaitForChild("Play
 
 local TOAST_SECONDS = 2.5
 local CONFIRM_SECONDS = 3
+local COLUMN_WIDTH, SMALL_COLUMN_WIDTH = 200, 170
+local SMALL_SCREEN_HEIGHT = 500 -- téléphone en paysage : laisser la place à l'objectif
+local MARGIN = 12
+local LIST_WIDTH = 290 -- plus large que la colonne, pour le bouton Jeter
 
 type State = { cash: number, capacity: number, used: number, items: { { uid: number, itemId: string } }, xp: number }
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "Hud"
 gui.ResetOnSpawn = false
+gui.DisplayOrder = 1 -- au-dessus des annonces, pour que la sacoche reste utilisable
 
 local style, setText = UiStyle.box, UiStyle.text
 
@@ -27,7 +32,7 @@ local column = Instance.new("Frame")
 column.Name = "Column"
 column.BackgroundTransparency = 1
 column.Position = UDim2.new(0, 12, 0, 12)
-column.Size = UDim2.fromOffset(200, 0)
+column.Size = UDim2.fromOffset(COLUMN_WIDTH, 0)
 column.AutomaticSize = Enum.AutomaticSize.Y
 column.Parent = gui
 local columnLayout = Instance.new("UIListLayout")
@@ -67,11 +72,13 @@ style(satchelButton)
 setText(satchelButton, 16)
 satchelButton.Parent = column
 
-local list = Instance.new("Frame")
+local list = Instance.new("ScrollingFrame")
 list.Name = "Contents"
-list.LayoutOrder = 4
-list.Size = UDim2.fromOffset(290, 0) -- plus large que la colonne, pour le bouton Jeter
-list.AutomaticSize = Enum.AutomaticSize.Y
+list.LayoutOrder = 6 -- sous le bouton Réglages (5)
+list.Size = UDim2.fromOffset(LIST_WIDTH, 0)
+list.CanvasSize = UDim2.new()
+list.AutomaticCanvasSize = Enum.AutomaticSize.Y
+list.ScrollBarThickness = 4
 list.Visible = false
 style(list)
 list.Parent = column
@@ -84,6 +91,19 @@ padding.PaddingRight = UDim.new(0, 8)
 padding.PaddingTop = UDim.new(0, 6)
 padding.PaddingBottom = UDim.new(0, 6)
 padding.Parent = list
+
+-- La liste prend la hauteur de son contenu, sans dépasser le bas de l'écran.
+local function arrange()
+	local small = gui.AbsoluteSize.Y < SMALL_SCREEN_HEIGHT
+	column.Size = UDim2.fromOffset(if small then SMALL_COLUMN_WIDTH else COLUMN_WIDTH, 0)
+	local top = list.AbsolutePosition.Y - gui.AbsolutePosition.Y
+	local height = math.min(listLayout.AbsoluteContentSize.Y + 12, gui.AbsoluteSize.Y - top - MARGIN)
+	list.Size = UDim2.fromOffset(LIST_WIDTH, math.max(0, height))
+end
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrange)
+list:GetPropertyChangedSignal("AbsolutePosition"):Connect(arrange)
+list:GetPropertyChangedSignal("Visible"):Connect(arrange)
+listLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(arrange)
 
 local wantedLabel = Instance.new("TextLabel")
 wantedLabel.Name = "Wanted"

@@ -51,6 +51,17 @@ layout.Padding = UDim.new(0, 6)
 layout.SortOrder = Enum.SortOrder.LayoutOrder
 layout.Parent = panel
 
+-- Le menu entier tient dans l'écran, quel que soit le nombre de lignes affichées.
+local function fit()
+	local wanted = math.clamp((gui.AbsoluteSize.Y - 16) / math.max(1, panel.AbsoluteSize.Y / scale.Scale), 0.4, 1)
+	if math.abs(wanted - scale.Scale) > 0.01 then
+		scale.Scale = wanted
+	end
+end
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+gui:GetPropertyChangedSignal("Enabled"):Connect(fit)
+panel:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+
 local function text(name: string, order: number, size: number, height: number, color: Color3?): TextLabel
 	local label = Instance.new("TextLabel")
 	label.Name = name
@@ -107,9 +118,6 @@ local function render()
 	resetButton.Visible = hasKeyboard
 	closeButton.Text = "Fermer" .. UiStyle.hint(closeAction)
 	openButton.Text = "Réglages" .. UiStyle.hint(openAction)
-	task.defer(function()
-		scale.Scale = math.clamp((gui.AbsoluteSize.Y - 16) / math.max(1, panel.AbsoluteSize.Y / scale.Scale), 0.4, 1)
-	end)
 end
 
 local function applyPromptKey(object: Instance)

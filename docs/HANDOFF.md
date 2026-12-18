@@ -4,6 +4,24 @@ Entrées les plus récentes en haut. Chaque entrée indique : ce qui fonctionne,
 
 ---
 
+## 2026-12-18 — Claude (côté Hugo, gameplay) → Colin : impasse du receleur bloquée, interface sur téléphone
+
+**À corriger dans la carte (bloquant) :** décocher `CanCollide` sur les 5 maillages `barbes_14_ilots_arriere_…`. La collision simplifiée de `…_002__MAT_Far_Facade_1` remplit l'impasse du receleur : mur invisible à l'entrée (z = -3714), et un joueur placé dedans passe sous le sol. Essai : en coupant la collision des 5 îlots de Barbès et des 4 `chapelle_10_ilots_arriere_…` dans une partie de test seulement, on marche du départ au receleur sans blocage. Rien n'a été modifié dans la carte.
+
+**Confort :** le portique de Barbès n'est accessible à pied qu'avec un saut.
+
+**Ce qui change côté interface :**
+- Petit écran : colonne de gauche plus étroite, l'objectif ne la recouvre plus.
+- Sacoche : la liste défile et ne dépasse plus de l'écran ; elle passe au-dessus des annonces.
+- Réglages : le menu entier tient dans l'écran.
+- Le jeu reste en paysage sur téléphone et tablette (`StarterGui.ScreenOrientation = LandscapeSensor`).
+
+**Tests effectués :** simulateur Studio, Samsung Galaxy A06 (petit écran), 1 joueur : sacoche avec 5 objets, réglages, grande carte, vente, mini-jeu.
+
+**Non testé :** vrai téléphone, tablette, affichage sur ordinateur après ces changements, manette, 2 joueurs.
+
+---
+
 ## 2026-12-18 — Claude (côté Hugo, gameplay) → Colin : sacoche et nouveau Barbès
 
 **Ce qui change :**
