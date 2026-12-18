@@ -13,6 +13,8 @@
 | C3 | Les intérieurs sont **dans le bâtiment même** (pas de zone à part ni de téléportation) |
 | C4 | **Tous les monuments** et **toutes les boutiques** sont ouverts, plus **quelques immeubles résidentiels** |
 | C5 | **Tous les monuments du plan** sont produits ; l'ordre est libre |
+| C7 | **Catacombes** ajoutées à Denfert-Rochereau (2026-12-18) |
+| C8 | Schéma des routes validé : 46 nœuds, 21 axes (fichier `routes/schema_routes.json` sur le Mac de Colin, à verser dans le dépôt) |
 | C6 | Spawn devant la station **Barbès-Rochechouart** ; le tutoriel se déroule **boulevard de la Chapelle** |
 
 ### Points encore ouverts
@@ -89,6 +91,7 @@ Intérieur : « public » = intérieur inspiré des espaces publics réels ; « 
 | 19 | Place de la Bastille | 11e / 12e | Colonne de Juillet, extrémité est | Extérieur | Bastille (1, 8) |
 | 20 | Tour Montparnasse | 14e / 15e | Repère sud, gratte-ciel | Fictif (hall, terrasse) | Montparnasse-Bienvenüe (4, 6, 12) |
 | 21 | Denfert-Rochereau | 14e | Lion de Belfort, extrémité sud | Extérieur | Denfert-Rochereau (4, 6) |
+| 21b | Catacombes de Paris | 14e | Pavillon d'entrée place Denfert-Rochereau, galeries de l'ossuaire | Public (parcours de visite), aucun tunnel non public | Denfert-Rochereau (4, 6) |
 | 22 | **Prison de la Santé** | 14e | Arrestation et détention (obligatoire) | **Fictif** (aucun plan réel) | Saint-Jacques (6) — à ajouter |
 
 ## 5. Métro jouable
