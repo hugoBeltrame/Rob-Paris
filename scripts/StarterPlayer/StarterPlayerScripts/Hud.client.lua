@@ -9,9 +9,11 @@ local Wanted = require(ReplicatedStorage:WaitForChild("Config"):WaitForChild("Wa
 local UiStyle = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UiStyle"))
 local LevelCurve = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("LevelCurve"))
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+Remotes:WaitForChild("DiscardItem")
 local toggleAction = ReplicatedStorage:WaitForChild("Inputs"):WaitForChild("PlayContext"):WaitForChild("ToggleSatchel") :: InputAction
 
 local TOAST_SECONDS = 2.5
+local CONFIRM_SECONDS = 3
 
 type State = { cash: number, capacity: number, used: number, items: { { uid: number, itemId: string } }, xp: number }
 
@@ -68,7 +70,7 @@ satchelButton.Parent = column
 local list = Instance.new("Frame")
 list.Name = "Contents"
 list.LayoutOrder = 4
-list.Size = UDim2.new(1, 0, 0, 0)
+list.Size = UDim2.fromOffset(290, 0) -- plus large que la colonne, pour le bouton Jeter
 list.AutomaticSize = Enum.AutomaticSize.Y
 list.Visible = false
 style(list)
@@ -119,16 +121,47 @@ toast.Parent = gui
 
 local state: State? = nil
 
-local function addRow(text: string, order: number, color: Color3)
+-- Deux appuis pour jeter : l'objet est perdu.
+local function addDiscardButton(row: TextLabel, uid: number)
+	local button = Instance.new("TextButton")
+	button.Name = "Discard"
+	button.Text = "Jeter"
+	button.AnchorPoint = Vector2.new(1, 0.5)
+	button.Position = UDim2.fromScale(1, 0.5)
+	button.Size = UDim2.fromOffset(64, 30)
+	UiStyle.box(button, UiStyle.Button)
+	setText(button, 13)
+	button.Parent = row
+	local confirming = false
+	button.Activated:Connect(function()
+		if confirming then
+			Remotes.DiscardItem:FireServer(uid)
+			return
+		end
+		confirming = true
+		button.Text = "Sûr ?"
+		button.TextColor3 = UiStyle.Accent
+		task.delay(CONFIRM_SECONDS, function()
+			confirming = false
+			button.Text = "Jeter"
+			button.TextColor3 = UiStyle.Text
+		end)
+	end)
+end
+
+local function addRow(text: string, order: number, color: Color3, uid: number?)
 	local row = Instance.new("TextLabel")
 	row.Name = "Row"
 	row.Text = text
 	row.LayoutOrder = order
 	row.BackgroundTransparency = 1
-	row.Size = UDim2.new(1, 0, 0, 24)
+	row.Size = UDim2.new(1, 0, 0, if uid then 34 else 24)
 	row.TextXAlignment = Enum.TextXAlignment.Left
 	setText(row, 14)
 	row.TextColor3 = color
+	if uid then
+		addDiscardButton(row, uid)
+	end
 	row.Parent = list
 end
 
@@ -157,7 +190,7 @@ local function render()
 	for index, entry in state.items do
 		local item = Items[entry.itemId]
 		total += item.value
-		addRow(`{item.name} · {item.value} € · place {item.size}`, index, UiStyle.Text)
+		addRow(`{item.name} · {item.value} € · place {item.size}`, index, UiStyle.Text, entry.uid)
 	end
 	if total > 0 then
 		addRow(`Valeur estimée : {total} €`, #state.items + 1, UiStyle.Muted)

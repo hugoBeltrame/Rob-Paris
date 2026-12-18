@@ -34,6 +34,10 @@ local function refusal(player: Player): string?
 	return nil
 end
 
+function MetroService.isChecked(player: Player): boolean
+	return checks[player] ~= nil
+end
+
 local function refuseCheck(player: Player)
 	checks[player] = nil
 	if not PoliceService.witness(player, "check_refused") then

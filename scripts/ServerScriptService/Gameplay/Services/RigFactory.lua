@@ -10,6 +10,7 @@ local RigFactory = {
 	Walk = "rbxassetid://507777826",
 	Run = "rbxassetid://507767714",
 }
+local GROUND_TIMEOUT = 20
 local random = Random.new()
 local folder: Folder? = nil
 
@@ -21,6 +22,23 @@ local function getFolder(): Folder
 		folder = created
 	end
 	return folder :: Folder
+end
+
+-- Au démarrage, un sol en maillage n'est pas solide tout de suite : sans attendre, le personnage passe au travers.
+local function waitForGround(position: Vector3): Vector3
+	local params = RaycastParams.new()
+	params.RespectCanCollide = true
+	params.FilterDescendantsInstances = { getFolder() }
+	local started = os.clock()
+	while os.clock() - started < GROUND_TIMEOUT do
+		local hit = Workspace:Raycast(position + Vector3.yAxis, Vector3.new(0, -15, 0), params)
+		if hit then
+			return hit.Position
+		end
+		task.wait(0.1)
+	end
+	warn(`[Personnages] aucun sol solide sous {position}`)
+	return position
 end
 
 -- pivot : position au sol.
@@ -37,7 +55,7 @@ function RigFactory.create(name: string, shirt: Color3, trousers: Color3, pivot:
 	model.Name = name
 	local humanoid = model:FindFirstChildOfClass("Humanoid") :: Humanoid
 	humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
-	model:PivotTo(pivot + Vector3.new(0, 3, 0))
+	model:PivotTo(pivot.Rotation + waitForGround(pivot.Position) + Vector3.new(0, 3, 0))
 	model.Parent = getFolder()
 	return model, model:FindFirstChild("HumanoidRootPart") :: BasePart, humanoid
 end

@@ -20,6 +20,7 @@ local Notify = ReplicatedStorage.Remotes.Notify
 
 local TICK = 0.15
 local ARRIVE_DISTANCE = 4
+local FALL_DISTANCE = 20 -- plus bas que son nœud, le policier est tombé hors de la carte
 local REPATH_SECONDS = 0.5
 local DIRECT_DISTANCE = 60
 local SEARCH_RADIUS = 18
@@ -228,6 +229,12 @@ local function live(officer: Officer)
 		-- Une patrouille éloignée réfléchit moins souvent ; une poursuite garde toute sa précision.
 		local calm = officer.state == "patrol" and AiActivity.level(officer.root.Position) ~= "near"
 		local dt = task.wait(if calm then AiActivity.tick("mid") else TICK)
+		if nodes[officer.nodeId].position.Y - officer.root.Position.Y > FALL_DISTANCE then
+			officer.nodeId = nearestNode(officer.root.Position, 0) :: string
+			officer.root.AssemblyLinearVelocity = Vector3.zero
+			officer.model:PivotTo(CFrame.new(findGround(nodes[officer.nodeId].position) + Vector3.new(0, 3, 0)))
+			AiActivity.recovered += 1
+		end
 		local distance = nearestPlayerDistance(officer.root.Position)
 		if officer.state == "patrol" and (officer.leaving or officer.reinforcement and distance > Config.DespawnDistance) then
 			break

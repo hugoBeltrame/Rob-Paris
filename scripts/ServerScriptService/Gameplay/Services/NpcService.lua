@@ -23,6 +23,7 @@ local findGround = require(script.Parent.findGround)
 local FLEE_SPEED = 18
 local ALERT_SECONDS = 1.2
 local ARRIVE_DISTANCE = 3
+local FALL_DISTANCE = 20 -- plus bas que son nœud, le passant est tombé hors de la carte
 local MIN_WALK_TIMEOUT = 20
 local VENDOR_SEARCH_DISTANCE = 20 -- un vendeur placé par la carte sert le marqueur voisin
 local BEHIND_LIMIT = 0.2 -- produit scalaire maximal avec le regard du passant
@@ -69,6 +70,7 @@ local function isFar(a: Vector3, b: Vector3): boolean
 end
 
 local function placeAt(npc: Npc, nodeId: string)
+	npc.root.AssemblyLinearVelocity = Vector3.zero
 	npc.model:PivotTo(CFrame.new(findGround(nodes[nodeId].position) + Vector3.new(0, 3, 0)))
 	npc.nodeId = nodeId
 end
@@ -92,6 +94,9 @@ local function walkTo(npc: Npc, nodeId: string)
 			npc.nodeId = nodeId
 			return
 		end
+		if offset.Y > FALL_DISTANCE then
+			break
+		end
 		if os.clock() - lastOrder > 4 then -- MoveTo abandonne après 8 s
 			lastOrder = os.clock()
 			npc.humanoid:MoveTo(destination)
@@ -101,7 +106,7 @@ local function walkTo(npc: Npc, nodeId: string)
 		end
 		task.wait(AiActivity.tick(AiActivity.level(npc.root.Position)))
 	end
-	if os.clock() - started >= timeout then
+	if npc.model.Parent and (os.clock() - started >= timeout or destination.Y - npc.root.Position.Y > FALL_DISTANCE) then
 		AiActivity.recovered += 1
 		placeAt(npc, nodeId)
 	end
@@ -133,7 +138,8 @@ local function pause(npc: Npc)
 	local finish = os.clock() + random:NextNumber(range.Min, range.Max)
 	npc.humanoid:MoveTo(npc.root.Position)
 	playOnly(npc, "idle")
-	while npc.mode == "walk" and npc.model.Parent and os.clock() < finish do
+	local floor = nodes[npc.nodeId].position.Y - FALL_DISTANCE
+	while npc.mode == "walk" and npc.model.Parent and os.clock() < finish and npc.root.Position.Y > floor do
 		task.wait(0.1)
 	end
 end

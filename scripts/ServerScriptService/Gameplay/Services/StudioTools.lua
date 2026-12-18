@@ -38,7 +38,7 @@ local function runDebugStats()
 			`Habitants : {residents.total} (actifs {residents.active}, alertés {residents.alarmed})`,
 			string.format("Chemins : %d suivis · %.1f calculs/s", police.paths, (AiActivity.paths - paths) / elapsed),
 			string.format("Perception : %.2f ms/s", (AiActivity.perceptionSeconds - perception) * 1000 / elapsed),
-			`Bloqués : {police.stuck} policiers · {AiActivity.recovered} passants replacés`,
+			`Bloqués : {police.stuck} policiers · {AiActivity.recovered} personnages replacés`,
 		}, "\n")
 		paths, perception = AiActivity.paths, AiActivity.perceptionSeconds
 		for player in watchers do

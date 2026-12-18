@@ -12,6 +12,9 @@ local Notify = ReplicatedStorage.Remotes.Notify
 -- Renvoie un message à afficher au joueur, ou nil.
 export type Handler = (player: Player, marker: BasePart) -> string?
 
+-- Le marqueur est dans l'objet lui-même : la vue serait toujours bloquée.
+local NO_LINE_OF_SIGHT: { [string]: boolean } = { door = true, metro_gate = true }
+
 local InteractionService = {}
 local handlers: { [string]: Handler } = {}
 local busyPlayers: { [Player]: boolean } = {}
@@ -80,7 +83,7 @@ function InteractionService.addMarker(marker: BasePart)
 	prompt.GamepadKeyCode = Config.GamepadKey
 	prompt.MaxActivationDistance = Config.MaxDistance
 	prompt.Exclusivity = Enum.ProximityPromptExclusivity.OneGlobally
-	prompt.RequiresLineOfSight = interactionType ~= "door" and marker:GetAttribute("IgnoreLineOfSight") ~= true
+	prompt.RequiresLineOfSight = not NO_LINE_OF_SIGHT[interactionType] and marker:GetAttribute("IgnoreLineOfSight") ~= true
 	prompt.Triggered:Connect(function(player)
 		onTriggered(player, marker, handler)
 	end)

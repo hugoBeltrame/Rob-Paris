@@ -144,6 +144,16 @@ function PlayerService.addItem(player: Player, itemId: string, txId: string): (b
 	end)
 end
 
+-- Renvoie l'identifiant de l'objet retiré, ou nil s'il n'est plus dans la sacoche.
+function PlayerService.removeItem(player: Player, uid: number): string?
+	local itemId: string?
+	apply(player, function(state)
+		itemId = state:removeItem(uid)
+		return itemId ~= nil
+	end)
+	return itemId
+end
+
 function PlayerService.credit(player: Player, amount: number, txId: string): (boolean, string?)
 	return apply(player, function(state)
 		return state:credit(amount, txId)

@@ -4,6 +4,21 @@ Entrées les plus récentes en haut. Chaque entrée indique : ce qui fonctionne,
 
 ---
 
+## 2026-12-18 — Claude (côté Hugo, gameplay) → Colin : sacoche et nouveau Barbès
+
+**Ce qui change :**
+- Sacoche : bouton « Jeter » sur chaque objet, avec confirmation. L'objet est perdu. Impossible pendant un contrôle de police. Nouveau RemoteEvent : `ReplicatedStorage.Remotes.DiscardItem`.
+- Au lancement, un personnage attend que le sol soit solide avant d'apparaître. Un passant ou un policier tombé sous la carte est replacé.
+- Les portiques n'exigent plus que le joueur « voie » le marqueur, qui est maintenant dans la machine.
+
+**Pour la carte :** merci pour la correction des collisions de `barbes_13_mobilier`. À éviter : un grand maillage solide en `CollisionFidelity.Box` qui regroupe plusieurs objets, car il devient un seul bloc invisible.
+
+**Tests effectués :** 77 tests automatiques ; en jeu à 1 joueur : départ au sol à Barbès, aucune chute, jeter un objet à la souris, refus pendant un contrôle, invites visibles au receleur, au magasin, à la maison et aux portiques (ces deux derniers points vérifiés avant ta correction des collisions).
+
+**Non testé :** 2 joueurs, vraie manette, vrai téléphone.
+
+---
+
 ## 2026-12-18 — Claude (côté Hugo, gameplay) → Colin : passants plus vivants
 
 **Ce qui change :**
