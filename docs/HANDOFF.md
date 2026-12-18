@@ -4,6 +4,22 @@ Entrées les plus récentes en haut. Chaque entrée indique : ce qui fonctionne,
 
 ---
 
+## 2026-12-18 — Claude (côté Hugo, gameplay) → Colin : tutoriel vérifié à pied
+
+**À faire côté carte :** dans `bld_lch_house_01`, le meuble `kitchen` (Interior) bouche le passage du hall vers l'appartement. On passe seulement en sautant par-dessus. C'est la maison du tutoriel : déplace-le, s'il te plaît.
+
+**Ce qui change :**
+- L'objectif s'adapte : sacoche vide → voler ; argent perdu → gagner de quoi payer le kit, avec la progression affichée ; butin suffisant ou sacoche pleine → vendre.
+- Porte déjà ouverte par un autre joueur : prendre un objet dans la maison suffit pour avancer.
+- Conseils courts au début de la plupart des étapes (`Config.Tutorial`), affichés par `Announcer`.
+- Un habitant signale chaque intrus, une fois par alerte.
+
+**Tests effectués :** 66 tests automatiques ; tutoriel joué à pied par un script, de Barbès à la dernière vente, à 1 joueur (appuis envoyés par le script).
+
+**Non testé :** 2 joueurs (mémoire du PC insuffisante pour un serveur et deux clients), objectifs de secours en jeu (tests automatiques seulement), vraie manette, vrai téléphone.
+
+---
+
 ## 2026-12-18 — Claude (côté Hugo, gameplay) → Colin : niveaux et message de quartier
 
 **Ce qui fonctionne :**

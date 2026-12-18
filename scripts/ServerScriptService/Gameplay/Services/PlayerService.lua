@@ -219,6 +219,16 @@ function PlayerService.setJailSeconds(player: Player, seconds: number)
 	end
 end
 
+function PlayerService.getLootValue(player: Player): number
+	local state = getState(player)
+	return if state then state:getLootValue() else 0
+end
+
+function PlayerService.isSatchelFull(player: Player): boolean
+	local state = getState(player)
+	return state ~= nil and state:isFull()
+end
+
 function PlayerService.canHold(player: Player, itemId: string): boolean
 	local state = getState(player)
 	return state ~= nil and state:canHold(itemId)

@@ -1,28 +1,36 @@
 --!strict
 -- Suit le tutoriel de chaque joueur et envoie l'objectif en cours à son écran.
 local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
 
 local Shop = require(ReplicatedStorage.Config.Shop)
-local Steps = require(ReplicatedStorage.Config.Tutorial)
+local Tutorial = require(ReplicatedStorage.Config.Tutorial)
+local TutorialObjective = require(script.Parent.Parent.Domain.TutorialObjective)
 local TutorialProgress = require(script.Parent.Parent.Domain.TutorialProgress)
 local GameEvents = require(script.Parent.GameEvents)
 local PlayerService = require(script.Parent.PlayerService)
 local Objective = ReplicatedStorage.Remotes.Objective
 
 local KIT_ID = "lockpick_kit"
-local END_TEXT = "Tutoriel terminé ! La ville est à toi : vole, cambriole et améliore ton matériel."
+local Steps = Tutorial.Steps
 
 local TutorialService = {}
 local kitPrice = 0
+local earnStep = Steps[1]
+local lastText: { [Player]: string } = {}
+local lastStep: { [Player]: number } = {}
+local pending: { [Player]: boolean } = {}
 
 -- Les passants bougent : le client choisit lui-même le plus proche.
-local function findTarget(player: Player, step: Steps.Step): Vector3?
+local function findTarget(player: Player, objective: TutorialObjective.Objective): Vector3?
 	local character = player.Character
 	local origin = if character then character:GetPivot().Position else Vector3.zero
 	local best: Vector3?, bestDistance = nil, math.huge
 	for _, marker in CollectionService:GetTagged("Interaction") do
-		if marker:GetAttribute("Type") == step.target and (not step.inBuilding or marker:GetAttribute("BuildingId")) then
+		if marker:GetAttribute("Type") == objective.target and marker:IsDescendantOf(Workspace)
+			and (not objective.inBuilding or marker:GetAttribute("BuildingId")) then
 			local distance = (marker.Position - origin).Magnitude
 			if distance < bestDistance then
 				best, bestDistance = marker.Position, distance
@@ -32,13 +40,32 @@ local function findTarget(player: Player, step: Steps.Step): Vector3?
 	return best
 end
 
-local function sendObjective(player: Player, index: number)
-	local step = Steps[index]
-	local text = step.text
-	if step.goal == "kit_price" then
-		text ..= ` ({PlayerService.getCash(player)}/{kitPrice} €)`
+-- N'envoie que ce qui change. Une action produit plusieurs événements : on attend le dernier.
+local function sendSoon(player: Player)
+	if pending[player] then
+		return
 	end
-	Objective:FireClient(player, { text = text, target = step.target, position = findTarget(player, step), number = index, total = #Steps })
+	pending[player] = true
+	task.defer(function()
+		pending[player] = nil
+		local index = PlayerService.getTutorialStep(player)
+		if not index or index > #Steps or player.Parent ~= Players then
+			return
+		end
+		local objective = TutorialObjective(Steps[index], earnStep, Tutorial, {
+			cash = PlayerService.getCash(player), kitPrice = kitPrice,
+			lootValue = PlayerService.getLootValue(player), satchelFull = PlayerService.isSatchelFull(player),
+		})
+		local isNewStep = lastStep[player] ~= index
+		if not isNewStep and lastText[player] == objective.text then
+			return
+		end
+		lastStep[player], lastText[player] = index, objective.text
+		Objective:FireClient(player, {
+			text = objective.text, target = objective.target, position = findTarget(player, objective),
+			number = index, total = #Steps, tips = if isNewStep and Steps[index].tip then { Steps[index].tip } else nil,
+		})
+	end)
 end
 
 local function update(player: Player, event: string?, data: { [string]: any })
@@ -53,10 +80,10 @@ local function update(player: Player, event: string?, data: { [string]: any })
 		PlayerService.setTutorialStep(player, after)
 	end
 	if after > #Steps then
-		Objective:FireClient(player, { text = END_TEXT, finished = true })
+		Objective:FireClient(player, { text = Tutorial.EndText, finished = true, tips = Tutorial.EndTips })
 		GameEvents.fire("TutorialCompleted", player)
-	elseif after ~= before or event == "PlayerReady" or Steps[after].goal == "kit_price" then
-		sendObjective(player, after)
+	else
+		sendSoon(player)
 	end
 end
 
@@ -66,13 +93,25 @@ function TutorialService.start()
 			kitPrice = product.price
 		end
 	end
-	for _, name in { "PlayerReady", "TheftSucceeded", "SaleCompleted", "DoorUnlocked", "LootCollected" } do
+	for _, step in Steps do
+		if step.goal == "kit_price" then
+			earnStep = step
+		end
+	end
+	GameEvents.on("PlayerReady", function(player, data)
+		lastStep[player], lastText[player] = nil, nil -- arrivée ou nouvelle partie : tout renvoyer
+		update(player, nil, data)
+	end)
+	for _, name in { "TheftSucceeded", "SaleCompleted", "DoorUnlocked", "LootCollected" } do
 		GameEvents.on(name, function(player, data)
 			update(player, name, data)
 		end)
 	end
 	GameEvents.on("StateChanged", function(player, data)
 		update(player, nil, data)
+	end)
+	Players.PlayerRemoving:Connect(function(player)
+		lastStep[player], lastText[player] = nil, nil
 	end)
 end
 

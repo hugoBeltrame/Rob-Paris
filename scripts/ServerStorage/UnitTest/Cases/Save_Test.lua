@@ -3,7 +3,7 @@ return function(t)
 	local PlayerState = require(Domain.PlayerState)
 	local SessionStore = require(Domain.SessionStore)
 	local advance = require(Domain.TutorialProgress)
-	local Steps = require(game.ReplicatedStorage.Config.Tutorial)
+	local Steps = require(game.ReplicatedStorage.Config.Tutorial).Steps
 	local expect = t.expect
 	local items = { a = { name = "A", category = "stolen", value = 10, size = 1 } }
 	local function make() return PlayerState.new(items, { capacity = 3, cash = 0 }) end

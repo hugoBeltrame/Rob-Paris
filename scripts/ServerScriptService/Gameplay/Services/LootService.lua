@@ -21,7 +21,7 @@ local pending: { [BasePart]: string } = {}
 
 local function search(player: Player, marker: BasePart): string?
 	if emptyUntil[marker] and os.clock() < emptyUntil[marker] then
-		return "C'est vide. Reviens plus tard."
+		return `C'est vide. Reviens dans {math.ceil(emptyUntil[marker] - os.clock())} s.`
 	end
 	local tableId = (marker:GetAttribute("LootTable") :: string?) or "default_container"
 	local entries = LootTables[tableId]

@@ -3,17 +3,20 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local UiStyle = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UiStyle"))
 local Navigation = require(script.Parent:WaitForChild("Navigation"))
+local announce = require(script.Parent:WaitForChild("Announcer"))
+local InteractionConfig = require(ReplicatedStorage:WaitForChild("Config"):WaitForChild("Interaction"))
 local Remote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Objective") :: RemoteEvent
 local player = Players.LocalPlayer
 
 local METERS_PER_STUD = 0.28
 local END_SECONDS = 10
 
-type Objective = { text: string, target: string?, position: Vector3?, number: number?, total: number?, finished: boolean? }
+type Objective = { text: string, target: string?, position: Vector3?, number: number?, total: number?, finished: boolean?, tips: { { title: string, detail: string } }? }
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "Objective"
@@ -24,7 +27,7 @@ local panel = Instance.new("Frame")
 panel.Name = "Panel"
 panel.AnchorPoint = Vector2.new(0.5, 0)
 panel.Position = UDim2.new(0.5, 0, 0, 58)
-panel.Size = UDim2.fromOffset(270, 56)
+panel.Size = UDim2.fromOffset(320, 62)
 UiStyle.box(panel)
 panel.Parent = gui
 
@@ -55,6 +58,17 @@ label.Parent = panel
 
 local current: Objective? = nil
 
+-- Commande d'interaction de l'appareil utilisé.
+local function actionText(): string
+	local preferred = UserInputService.PreferredInput
+	if preferred == Enum.PreferredInput.Touch then
+		return "touche le bouton"
+	elseif preferred == Enum.PreferredInput.Gamepad then
+		return `appuie sur {string.gsub(InteractionConfig.GamepadKey.Name, "^Button", "")}`
+	end
+	return `appuie sur {InteractionConfig.KeyboardKey.Name}`
+end
+
 local function nearestPasserby(origin: Vector3): Vector3?
 	local folder = Workspace:FindFirstChild("Npcs")
 	local best: Vector3?, bestDistance = nil, math.huge
@@ -77,7 +91,8 @@ RunService.RenderStepped:Connect(function()
 	if destinationName then
 		label.Text = `Destination : {destinationName}`
 	elseif objective then
-		label.Text = if objective.number then `{objective.number}/{objective.total} · {objective.text}` else objective.text
+		local text = string.gsub(objective.text, "{action}", actionText)
+		label.Text = if objective.number then `{objective.number}/{objective.total} · {text}` else text
 	else
 		return
 	end
@@ -109,6 +124,9 @@ end)
 
 Remote.OnClientEvent:Connect(function(objective: Objective)
 	current = objective
+	for _, tip in objective.tips or {} do
+		announce(tip.title, tip.detail)
+	end
 	Navigation.setObjective(if objective.target == "pickpocket" then nil else objective.position)
 	if objective.finished then
 		task.delay(END_SECONDS, function()

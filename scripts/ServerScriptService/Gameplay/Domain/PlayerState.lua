@@ -58,6 +58,18 @@ function PlayerState.getUsedSpace(self: PlayerState): number
 	return used
 end
 
+function PlayerState.getLootValue(self: PlayerState): number
+	local value = 0
+	for _, entry in self._entries do
+		value += self._items[entry.itemId].value
+	end
+	return value
+end
+
+function PlayerState.isFull(self: PlayerState): boolean
+	return self:getUsedSpace() >= self._capacity
+end
+
 function PlayerState.canHold(self: PlayerState, itemId: string): boolean
 	local item = self._items[itemId]
 	return item ~= nil and self:getUsedSpace() + item.size <= self._capacity
