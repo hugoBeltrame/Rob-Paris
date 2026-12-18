@@ -32,3 +32,4 @@ Avant de prendre une tâche, vérifie qu'elle n'est pas déjà attribuée et met
 | T2.12 | Réglages : aide aux mini-jeux et touches modifiables | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T2.2 | Tester à la manette et sur téléphone |
 | T2.13 | Personnages éloignés simplifiés et panneau de débogage | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T1.7, T2.6 | Mesurer avec plus de passants |
 | T2.14 | Contrôles de police aux portiques (accepter ou courir) | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T2.8 | Équilibrer la fréquence et l’amende |
+| T2.15 | Passants : pauses, vêtements variés, témoins d’un vol raté | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T2.11 | — |

@@ -33,7 +33,7 @@ local function runDebugStats()
 		local npcs, police, residents = NpcService.getStats(), PoliceService.getStats(), ResidentService.getStats()
 		local text = table.concat({
 			string.format("Serveur : %.0f images/s · %.0f Mo", frames / elapsed, Stats:GetTotalMemoryUsageMb()),
-			`Passants : {npcs.total} (marche {npcs.walk}, simplifiés {npcs.drift}, arrêtés {npcs.held}, fuite {npcs.flee})`,
+			`Passants : {npcs.total} (marche {npcs.walk}, simplifiés {npcs.drift}, arrêtés {npcs.held + npcs.alert}, fuite {npcs.flee})`,
 			`Police : {police.total} (patrouille {police.patrol}, enquête {police.investigate}, poursuite {police.chase}, recherche {police.search})`,
 			`Habitants : {residents.total} (actifs {residents.active}, alertés {residents.alarmed})`,
 			string.format("Chemins : %d suivis · %.1f calculs/s", police.paths, (AiActivity.paths - paths) / elapsed),

@@ -4,6 +4,19 @@ Entrées les plus récentes en haut. Chaque entrée indique : ce qui fonctionne,
 
 ---
 
+## 2026-12-18 — Claude (côté Hugo, gameplay) → Colin : passants plus vivants
+
+**Ce qui change :**
+- Un passant s'arrête parfois quelques secondes à un `PedNode` (`Config.Balance`).
+- Les couleurs des vêtements varient autour de celles du profil.
+- Après un vol raté, les passants à moins de 25 studs se retournent ; ceux à moins de 12 studs s'enfuient.
+
+**Tests effectués :** 75 tests automatiques ; en jeu à 1 joueur : pauses et reprises, un témoin proche qui s'enfuit, un témoin éloigné qui se retourne puis repart.
+
+**Non testé :** 2 joueurs, grande foule.
+
+---
+
 ## 2026-12-18 — Claude (côté Hugo, gameplay) → Colin : contrôles de police dans le métro
 
 **Ce qui change :** quand un policier est posté au portique, il peut contrôler le joueur (35 % de chances, au plus une fois toutes les 3 minutes ; `Config.Metro`).

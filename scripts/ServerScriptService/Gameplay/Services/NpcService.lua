@@ -21,6 +21,7 @@ local RigFactory = require(script.Parent.RigFactory)
 local findGround = require(script.Parent.findGround)
 
 local FLEE_SPEED = 18
+local ALERT_SECONDS = 1.2
 local ARRIVE_DISTANCE = 3
 local MIN_WALK_TIMEOUT = 20
 local VENDOR_SEARCH_DISTANCE = 20 -- un vendeur placé par la carte sert le marqueur voisin
@@ -30,7 +31,7 @@ local GUARANTEED_FLAG = "first_theft_done"
 type Node = { position: Vector3, links: { string } }
 type Npc = {
 	model: Model, root: BasePart, humanoid: Humanoid, profile: Npcs.Profile,
-	mode: "walk" | "held" | "flee", nodeId: string, loot: string?, threat: Vector3,
+	mode: "walk" | "held" | "flee" | "alert", nodeId: string, loot: string?, threat: Vector3,
 	fleeUntil: number, drifting: boolean, tracks: { [string]: AnimationTrack },
 }
 
@@ -126,9 +127,20 @@ local function drift(npc: Npc, nodeId: string)
 	placeAt(npc, nodeId)
 end
 
+-- Petit arrêt sur le trottoir, interrompu si quelque chose arrive.
+local function pause(npc: Npc)
+	local range = Balance.PasserbyPauseSeconds
+	local finish = os.clock() + random:NextNumber(range.Min, range.Max)
+	npc.humanoid:MoveTo(npc.root.Position)
+	playOnly(npc, "idle")
+	while npc.mode == "walk" and npc.model.Parent and os.clock() < finish do
+		task.wait(0.1)
+	end
+end
+
 local function live(npc: Npc)
 	while npc.model.Parent do
-		if npc.mode == "held" then
+		if npc.mode == "held" or npc.mode == "alert" then
 			task.wait(0.1)
 			continue
 		elseif npc.mode == "flee" and os.clock() >= npc.fleeUntil then
@@ -139,7 +151,36 @@ local function live(npc: Npc)
 			drift(npc, nodeId)
 		else
 			walkTo(npc, nodeId)
+			if npc.mode == "walk" and npc.nodeId == nodeId and random:NextNumber() < Balance.PasserbyPauseChance then
+				pause(npc)
+			end
 		end
+	end
+end
+
+local function lookAt(npc: Npc, position: Vector3)
+	npc.model:PivotTo(CFrame.lookAt(npc.root.Position, Vector3.new(position.X, npc.root.Position.Y, position.Z)))
+end
+
+-- Les passants proches d'un vol raté se retournent ; les plus proches s'enfuient.
+local function alertWitnesses(victim: Npc, position: Vector3)
+	for _, npc in npcs do
+		local distance = (npc.root.Position - position).Magnitude
+		if npc == victim or npc.mode ~= "walk" or npc.drifting or distance > Balance.TheftWitnessDistance then
+			continue
+		end
+		npc.mode = "alert"
+		npc.humanoid:MoveTo(npc.root.Position)
+		playOnly(npc, "idle")
+		lookAt(npc, position)
+		say(npc, "!", ALERT_SECONDS)
+		task.delay(ALERT_SECONDS, function()
+			if npc.mode == "alert" then -- sinon, un vol a commencé entre-temps
+				npc.threat = position
+				npc.fleeUntil = os.clock() + Balance.FleeSeconds
+				npc.mode = if distance <= Balance.TheftWitnessFleeDistance then "flee" else "walk"
+			end
+		end)
 	end
 end
 
@@ -186,8 +227,9 @@ local function pickpocket(player: Player, marker: BasePart): string?
 		return `+ {Items[itemId].name}`
 	elseif outcome == "lost" then
 		local position = if player.Character then player.Character:GetPivot().Position else npc.root.Position
-		npc.model:PivotTo(CFrame.lookAt(npc.root.Position, Vector3.new(position.X, npc.root.Position.Y, position.Z)))
+		lookAt(npc, position)
 		say(npc, "Hé ! Au voleur !", 2)
+		alertWitnesses(npc, position)
 		pausePickpocket(npc)
 		task.delay(0.8, function()
 			npc.threat = position
@@ -204,9 +246,19 @@ local function pickpocket(player: Player, marker: BasePart): string?
 	return "Vol annulé."
 end
 
+-- Nuance une couleur pour éviter les clones, en gardant la teinte du profil.
+local function vary(color: Color3): Color3
+	local hue, saturation, value = color:ToHSV()
+	return Color3.fromHSV(
+		(hue + random:NextNumber(-0.04, 0.04)) % 1,
+		math.clamp(saturation + random:NextNumber(-0.12, 0.12), 0, 1),
+		math.clamp(value + random:NextNumber(-0.12, 0.12), 0, 1)
+	)
+end
+
 local function spawnPasserby(profileName: string, nodeId: string, position: Vector3)
 	local profile = Npcs[profileName]
-	local model, root, humanoid = RigFactory.create("Passerby", profile.shirt, profile.trousers, CFrame.new(findGround(position)))
+	local model, root, humanoid = RigFactory.create("Passerby", vary(profile.shirt), vary(profile.trousers), CFrame.new(findGround(position)))
 	root:SetNetworkOwner(nil)
 	local npc: Npc = {
 		model = model, root = root, humanoid = humanoid, profile = profile,
@@ -243,7 +295,7 @@ local function hasVendorNearby(position: Vector3, vendorSpawns: { BasePart }): b
 end
 
 function NpcService.getStats(): { [string]: number }
-	local stats = { total = 0, walk = 0, held = 0, flee = 0, drift = 0 }
+	local stats = { total = 0, walk = 0, held = 0, flee = 0, drift = 0, alert = 0 }
 	for _, npc in npcs do
 		stats.total += 1
 		local key = if npc.drifting then "drift" else npc.mode
