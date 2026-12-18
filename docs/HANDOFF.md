@@ -14,7 +14,7 @@ Entrées les plus récentes en haut. Chaque entrée indique : ce qui fonctionne,
 - Conseils courts au début de la plupart des étapes (`Config.Tutorial`), affichés par `Announcer`.
 - Un habitant signale chaque intrus, une fois par alerte.
 
-**Tests effectués :** 66 tests automatiques ; tutoriel joué à pied par un script, de Barbès à la dernière vente, à 1 joueur (appuis envoyés par le script).
+**Tests effectués :** 66 tests automatiques ; tutoriel joué à pied par un script, de Barbès à la dernière vente, à 1 joueur (appuis envoyés par le script) ; arrestation et déconnexion en plein mini-jeu : le passant est libéré et repart.
 
 **Non testé :** 2 joueurs (mémoire du PC insuffisante pour un serveur et deux clients), objectifs de secours en jeu (tests automatiques seulement), vraie manette, vrai téléphone.
 
