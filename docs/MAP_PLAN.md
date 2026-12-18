@@ -142,4 +142,5 @@ Prochaine étape : vérifier chaque axe sur OpenStreetMap, puis dessiner le sch�
 ## 9. Outils
 
 - MCP Roblox Studio et MCP Blender : annoncés par Colin, **pas encore visibles par Claude** dans cette session. À brancher avant le blockout.
+- Place Team Create : **rob-paris**.
 - Aucun travail audio.
