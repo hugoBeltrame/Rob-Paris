@@ -35,3 +35,4 @@ Avant de prendre une tâche, vérifie qu'elle n'est pas déjà attribuée et met
 | T2.15 | Passants : pauses, vêtements variés, témoins d’un vol raté | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T2.11 | — |
 | T2.16 | Jeter un objet de la sacoche, personnages protégés des chutes | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T2.14 | — |
 | T2.17 | Interface adaptée aux petits écrans, jeu en paysage | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T2.12 | Essayer sur un vrai téléphone |
+| T2.18 | Jeter un objet à la manette | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T2.16 | Essayer avec une vraie manette |

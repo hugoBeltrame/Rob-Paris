@@ -1,5 +1,6 @@
 --!strict
 -- Affiche l'argent, la sacoche et les messages. N'affiche que ce que le serveur envoie.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -185,6 +186,24 @@ local function addRow(text: string, order: number, color: Color3, uid: number?)
 	row.Parent = list
 end
 
+-- À la manette : sélectionne le premier bouton « Jeter » quand la sacoche est ouverte.
+local function selectRow()
+	local selected = GuiService.SelectedObject
+	if selected and not selected:IsDescendantOf(list) then
+		return -- un autre menu est ouvert
+	end
+	local first: GuiObject?, order = nil, math.huge
+	if list.Visible and UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
+		for _, row in list:GetChildren() do
+			local button = row:FindFirstChild("Discard")
+			if button and (row :: TextLabel).LayoutOrder < order then
+				first, order = button :: GuiObject, (row :: TextLabel).LayoutOrder
+			end
+		end
+	end
+	GuiService.SelectedObject = first
+end
+
 local function render()
 	if not state then
 		cashLabel.Text = "…"
@@ -198,6 +217,11 @@ local function render()
 	local share = if needed > 0 then gained / needed else 1
 	levelBar.Size = UDim2.new(share, -16 * share, 0, 2)
 	satchelButton.Text = `Sacoche {state.used}/{state.capacity}{UiStyle.hint(toggleAction)}`
+	-- Libérer la sélection avant de supprimer la ligne qui la porte.
+	local selected = GuiService.SelectedObject
+	if selected and selected:IsDescendantOf(list) then
+		GuiService.SelectedObject = nil
+	end
 	for _, child in list:GetChildren() do
 		if child:IsA("TextLabel") then
 			child:Destroy()
@@ -214,6 +238,9 @@ local function render()
 	end
 	if total > 0 then
 		addRow(`Valeur estimée : {total} €`, #state.items + 1, UiStyle.Muted)
+	end
+	if list.Visible then
+		selectRow()
 	end
 end
 
@@ -240,6 +267,7 @@ local touchBinding = toggleAction:WaitForChild("TouchBinding") :: InputBinding
 touchBinding.UIButton = satchelButton
 toggleAction.Pressed:Connect(function()
 	list.Visible = not list.Visible
+	selectRow()
 end)
 UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(render);
 (toggleAction:WaitForChild("KeyboardBinding") :: InputBinding):GetPropertyChangedSignal("KeyCode"):Connect(render)

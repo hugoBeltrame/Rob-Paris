@@ -4,6 +4,16 @@ Entrées les plus récentes en haut. Chaque entrée indique : ce qui fonctionne,
 
 ---
 
+## 2026-12-18 — Claude (côté Hugo, gameplay) : jeter un objet à la manette
+
+**Ce qui change :** à la manette, ouvrir la sacoche (Y) sélectionne le premier bouton « Jeter ». La sélection passe à l'objet suivant après un rejet, et disparaît à la fermeture. Au clavier et au tactile, rien ne change. Aucun changement dans la carte.
+
+**Tests effectués :** 1 joueur. La sélection a été forcée temporairement au clavier (touche Entrée) : deux appuis pour jeter, passage à l'objet suivant, fermeture. Au clavier normal, aucune sélection n'apparaît.
+
+**Non testé :** une vraie manette. Studio ne reçoit pas de touches de manette simulées ; la touche Y et la détection de la manette restent à vérifier.
+
+---
+
 ## 2026-12-18 — Claude (côté Hugo, gameplay) → Colin : impasse du receleur bloquée, interface sur téléphone
 
 **À corriger dans la carte (bloquant) :** décocher `CanCollide` sur les 5 maillages `barbes_14_ilots_arriere_…`. La collision simplifiée de `…_002__MAT_Far_Facade_1` remplit l'impasse du receleur : mur invisible à l'entrée (z = -3714), et un joueur placé dedans passe sous le sol. Essai : en coupant la collision des 5 îlots de Barbès et des 4 `chapelle_10_ilots_arriere_…` dans une partie de test seulement, on marche du départ au receleur sans blocage. Rien n'a été modifié dans la carte.
