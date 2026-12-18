@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Config.Metro)
 local MetroNetwork = require(script.Parent.Parent.Domain.MetroNetwork)
+local StationCheck = require(script.Parent.Parent.Domain.StationCheck)
 local GameEvents = require(script.Parent.GameEvents)
 local InteractionService = require(script.Parent.InteractionService)
 local PlayerService = require(script.Parent.PlayerService)
@@ -20,6 +21,9 @@ local stations: { [string]: MetroNetwork.Station } = {}
 local arrivals: { [string]: BasePart } = {}
 local travelling: { [Player]: boolean } = {}
 local lastTravel: { [Player]: number } = {}
+local lastCheck: { [Player]: number } = {}
+local checks: { [Player]: BasePart } = {} -- contrôle en attente d'une réponse, et son portique
+local random = Random.new()
 
 local function refusal(player: Player): string?
 	if PoliceService.isChased(player) then
@@ -30,11 +34,58 @@ local function refusal(player: Player): string?
 	return nil
 end
 
-local function open(player: Player, gate: BasePart): string?
-	return refusal(player) or TradeService.open(player, gate)
+local function refuseCheck(player: Player)
+	checks[player] = nil
+	if not PoliceService.witness(player, "check_refused") then
+		GameEvents.fire("CrimeReported", player, { kind = "check_refused" }) -- déjà hors de vue
+	end
+	Notify:FireClient(player, "Tu fuis le contrôle : la police te poursuit !")
 end
 
-local function buildMenu(_player: Player, gate: BasePart): TradeService.Menu
+-- S'éloigner ou ne pas répondre revient à refuser. Mort, départ et arrestation annulent le contrôle.
+local function watchCheck(player: Player, gate: BasePart)
+	local character, started = player.Character, os.clock()
+	while checks[player] == gate do
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if player.Parent ~= Players or player.Character ~= character or not humanoid or humanoid.Health <= 0
+			or PlayerService.getJailSeconds(player) > 0 then
+			checks[player] = nil
+			return
+		elseif not TradeService.isNear(player, gate) or os.clock() - started > Config.CheckSeconds then
+			refuseCheck(player)
+			return
+		end
+		task.wait(0.2)
+	end
+end
+
+local function open(player: Player, gate: BasePart): string?
+	local refused = refusal(player)
+	if refused then
+		return refused
+	end
+	if not checks[player] and StationCheck({
+		hasGuard = PoliceService.hasGuard(player), wanted = WantedService.getLevel(player) > 0,
+		now = os.clock(), lastCheck = lastCheck[player], roll = random:NextNumber(),
+	}, Config) then
+		lastCheck[player] = os.clock()
+		checks[player] = gate
+		task.spawn(watchCheck, player, gate)
+	end
+	return TradeService.open(player, gate)
+end
+
+local function buildMenu(player: Player, gate: BasePart): TradeService.Menu
+	if checks[player] then
+		return {
+			title = "Contrôle de police",
+			rows = {
+				{ text = `Accepter : ton butin est saisi, avec {Config.CheckFine} € d'amende au plus. Sans butin, tu passes.`, button = "Accepter", argument = "check:accept" },
+				{ text = "Courir, ou t'éloigner : la police te poursuit.", button = "Courir", argument = "check:run" },
+			},
+			empty = "",
+		}
+	end
 	local stationId = gate:GetAttribute("StationId") :: string
 	local rows = {}
 	for _, destination in MetroNetwork.destinations(stations, stationId) do
@@ -45,7 +96,23 @@ local function buildMenu(_player: Player, gate: BasePart): TradeService.Menu
 	return { title = stations[stationId].name, rows = rows, empty = "Aucune autre station ouverte." }
 end
 
-local function travel(player: Player, gate: BasePart, argument: unknown): (boolean, string)
+local function answerCheck(player: Player, gate: BasePart, argument: unknown): (boolean, string, TradeService.Menu?)
+	if argument == "check:run" then
+		refuseCheck(player)
+		return false, "Cours !"
+	elseif argument ~= "check:accept" then
+		return false, "Réponds d'abord au contrôle."
+	end
+	checks[player] = nil
+	local seized, paid = PlayerService.confiscate(player, Config.CheckFine)
+	local text = if seized > 0 then `Butin saisi, amende de {paid} €.` else "Rien à signaler. Bon voyage !"
+	return true, text, buildMenu(player, gate)
+end
+
+local function travel(player: Player, gate: BasePart, argument: unknown): (boolean, string, TradeService.Menu?)
+	if checks[player] then
+		return answerCheck(player, gate, argument)
+	end
 	local mode, stationId = string.match(if type(argument) == "string" then argument else "", "^(%a+):(.+)$")
 	if mode ~= "pay" and mode ~= "fraud" then
 		return false, "Choix inconnu."
@@ -113,6 +180,8 @@ function MetroService.start()
 	Players.PlayerRemoving:Connect(function(player)
 		travelling[player] = nil
 		lastTravel[player] = nil
+		lastCheck[player] = nil
+		checks[player] = nil
 	end)
 end
 

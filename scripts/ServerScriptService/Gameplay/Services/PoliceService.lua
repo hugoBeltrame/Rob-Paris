@@ -326,6 +326,18 @@ function PoliceService.isChased(player: Player): boolean
 	return false
 end
 
+-- Un policier posté à un portique voit-il le joueur ?
+function PoliceService.hasGuard(player: Player): boolean
+	local position = positionOf(player)
+	for _, officer in officers do
+		if position and officer.post and officer.state == "patrol"
+			and (position - officer.root.Position).Magnitude <= Config.WitnessDistance and isClear(officer, position) then
+			return true
+		end
+	end
+	return false
+end
+
 -- Délit commis sous les yeux d'un policier : il poursuit aussitôt. Renvoie faux si personne n'a vu.
 function PoliceService.witness(player: Player, kind: string): boolean
 	local position = positionOf(player)

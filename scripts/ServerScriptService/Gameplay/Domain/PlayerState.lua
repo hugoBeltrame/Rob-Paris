@@ -225,6 +225,25 @@ function PlayerState.arrest(self: PlayerState, cashShare: number, jailSeconds: n
 	return true, nil, lost
 end
 
+-- Contrôle : saisit les objets volés et prend une amende, sans dépasser l'argent liquide.
+-- Sans objet volé, rien ne change. Renvoie (nombre d'objets saisis, amende payée).
+function PlayerState.confiscate(self: PlayerState, fine: number): (number, number)
+	local kept = {}
+	for _, entry in self._entries do
+		if self._items[entry.itemId].category ~= "stolen" then
+			table.insert(kept, entry)
+		end
+	end
+	local seized = #self._entries - #kept
+	if seized == 0 then
+		return 0, 0
+	end
+	local paid = math.min(self._cash, fine)
+	self._entries = kept
+	self._cash -= paid
+	return seized, paid
+end
+
 function PlayerState.getJailSeconds(self: PlayerState): number
 	return self._jailSeconds
 end

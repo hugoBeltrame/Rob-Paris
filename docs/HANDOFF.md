@@ -4,6 +4,19 @@ Entrées les plus récentes en haut. Chaque entrée indique : ce qui fonctionne,
 
 ---
 
+## 2026-12-18 — Claude (côté Hugo, gameplay) → Colin : contrôles de police dans le métro
+
+**Ce qui change :** quand un policier est posté au portique, il peut contrôler le joueur (35 % de chances, au plus une fois toutes les 3 minutes ; `Config.Metro`).
+- Accepter : butin saisi et amende de 30 € au plus, jamais plus que l'argent liquide. Sans butin, le joueur passe.
+- Courir, s'éloigner ou ne pas répondre pendant 20 s : niveau de recherche et poursuite.
+- Mort, départ ou arrestation : le contrôle est annulé.
+
+**Tests effectués :** 75 tests automatiques ; en jeu à 1 joueur, avec un policier et un contrôle forcés et des délais raccourcis : accepter avec et sans butin, courir, s'éloigner, ne pas répondre, puis arrestation et sortie.
+
+**Non testé :** 2 joueurs, fréquence réelle des contrôles, mort ou départ pendant un contrôle.
+
+---
+
 ## 2026-12-18 — Claude (côté Hugo, gameplay) → Colin : personnages éloignés simplifiés
 
 **Ce qui change :**

@@ -210,6 +210,15 @@ function PlayerService.arrest(player: Player, cashShare: number, jailSeconds: nu
 	return ok, reason, lost
 end
 
+function PlayerService.confiscate(player: Player, fine: number): (number, number)
+	local seized, paid = 0, 0
+	apply(player, function(state)
+		seized, paid = state:confiscate(fine)
+		return seized > 0
+	end)
+	return seized, paid
+end
+
 function PlayerService.getJailSeconds(player: Player): number
 	local state = getState(player)
 	return if state then state:getJailSeconds() else 0
