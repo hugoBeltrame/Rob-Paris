@@ -14,6 +14,7 @@ Une décision n'entre dans « Validées » qu'après accord explicite d'un des d
 | D5 | 2026-12-18 | Hugo = gameplay (instance Claude de Hugo), Colin = carte | Hugo | Voir CLAUDE.md §2.1 |
 | D6 | 2026-12-18 | Le plan de carte sera une **image déposée par Colin** sur GitHub | Hugo | Emplacement proposé : `docs/map/` |
 | D7 | 2026-12-18 | Outillage : **Roblox Studio seul + Team Create**, sans Rojo | Hugo | Le jeu vit dans la place Team Create. GitHub contient la documentation et une **copie texte des scripts** (`scripts/`, voir README de ce dossier) pour l'historique et la relecture |
+| D8 | 2026-12-18 | Le joueur apparaît devant la station **Barbès-Rochechouart** ; le tutoriel se déroule **boulevard de la Chapelle** | Hugo | Proposition du plan de Colin (MAP_PLAN.md, C6) ; remplace « apparition à La Chapelle » du CLAUDE.md §3.1 et §5 |
 
 ## En attente de validation
 
