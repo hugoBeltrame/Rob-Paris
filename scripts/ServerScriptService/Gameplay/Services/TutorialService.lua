@@ -24,6 +24,7 @@ local earnStep = Steps[1]
 local lastText: { [Player]: string } = {}
 local lastStep: { [Player]: number } = {}
 local lastPosition: { [Player]: Vector3? } = {}
+local lastTip: { [Player]: number } = {} -- dernière étape dont le conseil a été montré
 local pending: { [Player]: boolean } = {}
 
 -- Les passants bougent : le client choisit lui-même le plus proche.
@@ -58,10 +59,11 @@ local function sendSoon(player: Player)
 		if not index or index > #Steps or player.Parent ~= Players then
 			return
 		end
+		local jailed = JailService.isJailed(player) or PlayerService.getJailSeconds(player) > 0
 		local objective = TutorialObjective(Steps[index], earnStep, Tutorial, {
 			cash = PlayerService.getCash(player), kitPrice = kitPrice,
 			lootValue = PlayerService.getLootValue(player), satchelFull = PlayerService.isSatchelFull(player),
-			jailed = JailService.isJailed(player) or PlayerService.getJailSeconds(player) > 0,
+			jailed = jailed,
 		})
 		local isNewStep = lastStep[player] ~= index
 		local position = findTarget(player, objective)
@@ -69,9 +71,14 @@ local function sendSoon(player: Player)
 			return
 		end
 		lastStep[player], lastText[player], lastPosition[player] = index, objective.text, position
+		-- En prison, le conseil attend la sortie.
+		local tip = if not jailed and lastTip[player] ~= index then Steps[index].tip else nil
+		if not jailed then
+			lastTip[player] = index
+		end
 		Objective:FireClient(player, {
 			text = objective.text, target = objective.target, position = position,
-			number = index, total = #Steps, tips = if isNewStep and Steps[index].tip then { Steps[index].tip } else nil,
+			number = index, total = #Steps, tips = if tip then { tip } else nil,
 		})
 	end)
 end
@@ -107,7 +114,7 @@ function TutorialService.start()
 		end
 	end
 	GameEvents.on("PlayerReady", function(player, data)
-		lastStep[player], lastText[player] = nil, nil -- arrivée ou nouvelle partie : tout renvoyer
+		lastStep[player], lastText[player], lastTip[player] = nil, nil, nil -- arrivée ou nouvelle partie : tout renvoyer
 		update(player, nil, data)
 	end)
 	for _, name in { "TheftSucceeded", "SaleCompleted", "DoorUnlocked", "LootCollected" } do
@@ -119,7 +126,7 @@ function TutorialService.start()
 		update(player, nil, data)
 	end)
 	Players.PlayerRemoving:Connect(function(player)
-		lastStep[player], lastText[player], lastPosition[player] = nil, nil, nil
+		lastStep[player], lastText[player], lastPosition[player], lastTip[player] = nil, nil, nil, nil
 	end)
 	task.spawn(function()
 		while task.wait(REFRESH_SECONDS) do

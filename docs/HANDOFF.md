@@ -17,7 +17,7 @@ Aucun changement dans la carte.
 
 **Non testé :** 2 joueurs, tutoriel joué en entier à pied (l'impasse du receleur est encore bloquée).
 
-**Connu :** après une reconnexion en prison, le conseil de l'étape en cours s'affiche quand même.
+**Corrigé ensuite :** en prison, le conseil de l’étape attend la sortie (essayé avec une arrestation, une arrivée simulée en prison et une sortie).
 
 ---
 
