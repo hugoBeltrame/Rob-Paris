@@ -17,7 +17,13 @@ local player = Players.LocalPlayer
 
 type State = { cash: number, capacity: number, items: { { uid: number, itemId: string } }, owned: { [string]: boolean }, xp: number }
 
-type Menu = { title: string, rows: { { text: string, button: string, argument: any } }, empty: string }
+type Row = { text: string, detail: string?, button: string?, argument: any, other: { button: string, argument: any }?, muted: boolean?, focus: boolean? }
+type Menu = { title: string, rows: { Row }, empty: string, tabs: { { text: string, color: Color3, rows: { Row } } }?, note: string? }
+
+local PANEL_SIZE = Vector2.new(420, 380)
+local TABS_PANEL_SIZE = Vector2.new(540, 420)
+local TAB_WIDTH, TAB_GAP = 36, 4
+local ROW_HEIGHT, ROW_GAP = 44, 6
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "Trade"
@@ -34,7 +40,7 @@ UiStyle.box(panel)
 panel.BackgroundTransparency = 0
 panel.Parent = gui
 local limit = Instance.new("UISizeConstraint")
-limit.MaxSize = Vector2.new(420, 380)
+limit.MaxSize = PANEL_SIZE
 limit.Parent = panel
 
 local title = Instance.new("TextLabel")
@@ -44,7 +50,21 @@ title.Position = UDim2.fromOffset(16, 8)
 title.Size = UDim2.new(1, -32, 0, 30)
 title.TextXAlignment = Enum.TextXAlignment.Left
 UiStyle.text(title, 20)
+title.TextTruncate = Enum.TextTruncate.AtEnd
 title.Parent = panel
+
+-- Onglets à droite du titre (lignes de métro).
+local tabBar = Instance.new("Frame")
+tabBar.Name = "Tabs"
+tabBar.BackgroundTransparency = 1
+tabBar.AnchorPoint = Vector2.new(1, 0)
+tabBar.Position = UDim2.new(1, -16, 0, 6)
+tabBar.Parent = panel
+local tabLayout = Instance.new("UIListLayout")
+tabLayout.FillDirection = Enum.FillDirection.Horizontal
+tabLayout.SortOrder = Enum.SortOrder.LayoutOrder
+tabLayout.Padding = UDim.new(0, TAB_GAP)
+tabLayout.Parent = tabBar
 
 local message = Instance.new("TextLabel")
 message.Name = "Message"
@@ -66,7 +86,7 @@ list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 list.ScrollBarThickness = 6
 list.Parent = panel
 local layout = Instance.new("UIListLayout")
-layout.Padding = UDim.new(0, 6)
+layout.Padding = UDim.new(0, ROW_GAP)
 layout.SortOrder = Enum.SortOrder.LayoutOrder
 layout.Parent = list
 
@@ -85,6 +105,7 @@ local state: State? = nil
 local menu: Menu? = nil
 local busy = false
 local openId = 0
+local tab = 1
 local render: () -> ()
 
 local function close()
@@ -116,35 +137,116 @@ local function request(argument: any)
 	end
 end
 
-local function addRow(order: number, text: string, buttonText: string?, argument: any)
+local function addButton(row: Frame, text: string, argument: any, width: number, right: number)
+	local button = Instance.new("TextButton")
+	button.Name = "Action"
+	button.AnchorPoint = Vector2.new(1, 0)
+	button.Position = UDim2.new(1, -right, 0, 0)
+	button.Size = UDim2.new(0, width, 1, 0)
+	button.Text = text
+	UiStyle.box(button, UiStyle.Button)
+	UiStyle.text(button, 15)
+	button.Activated:Connect(function()
+		request(argument)
+	end)
+	button.Parent = row
+end
+
+local function addLabel(row: Frame, text: string, size: number, y: number, height: number, used: number, muted: boolean?)
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.Position = UDim2.fromScale(0, y)
+	label.Size = UDim2.new(1, -used, height, 0)
+	label.TextXAlignment = Enum.TextXAlignment.Left
+	label.TextWrapped = true
+	label.Text = text
+	UiStyle.text(label, size)
+	label.TextTransparency = if muted then 0.5 else 0
+	label.Parent = row
+end
+
+local function addMenuRow(order: number, data: Row)
 	local row = Instance.new("Frame")
 	row.Name = "Row"
 	row.LayoutOrder = order
 	row.BackgroundTransparency = 1
-	row.Size = UDim2.new(1, -8, 0, 44)
-	local label = Instance.new("TextLabel")
-	label.BackgroundTransparency = 1
-	label.Size = UDim2.new(1, if buttonText then -140 else 0, 1, 0)
-	label.TextXAlignment = Enum.TextXAlignment.Left
-	label.TextWrapped = true
-	label.Text = text
-	UiStyle.text(label, 15)
-	label.Parent = row
-	if buttonText then
-		local button = Instance.new("TextButton")
-		button.Name = "Action"
-		button.AnchorPoint = Vector2.new(1, 0)
-		button.Position = UDim2.fromScale(1, 0)
-		button.Size = UDim2.new(0, 130, 1, 0)
-		button.Text = buttonText
-		UiStyle.box(button, UiStyle.Button)
-		UiStyle.text(button, 15)
-		button.Activated:Connect(function()
-			request(argument)
-		end)
-		button.Parent = row
+	row.Size = UDim2.new(1, -8, 0, ROW_HEIGHT)
+	local used = 0
+	if data.button and data.other then
+		addButton(row, data.other.button, data.other.argument, 80, 0)
+		addButton(row, data.button, data.argument, 96, 86)
+		used = 190
+	elseif data.button then
+		addButton(row, data.button, data.argument, 130, 0)
+		used = 140
+	end
+	if data.detail then
+		addLabel(row, data.text, 15, 0, 0.5, used, data.muted)
+		addLabel(row, data.detail, 12, 0.5, 0.5, used, data.muted)
+	else
+		addLabel(row, data.text, 15, 0, 1, used, data.muted)
 	end
 	row.Parent = list
+end
+
+local function addRow(order: number, text: string, buttonText: string?, argument: any)
+	addMenuRow(order, { text = text, button = buttonText, argument = argument })
+end
+
+-- Place la ligne « focus » en deuxième position, une fois la hauteur de la liste calculée.
+local function scrollToFocus()
+	local current = menu and menu.tabs and menu.tabs[tab]
+	local position = 0
+	for order, row in if current then current.rows else {} do
+		if row.focus then
+			position = math.max(0, order - 2) * (ROW_HEIGHT + ROW_GAP)
+		end
+	end
+	task.delay(0.05, function()
+		list.CanvasPosition = Vector2.new(0, position)
+	end)
+end
+
+local function renderTabs()
+	for _, child in tabBar:GetChildren() do
+		if child:IsA("TextButton") then
+			child:Destroy()
+		end
+	end
+	local tabs = if menu and menu.tabs then menu.tabs else {}
+	local width = #tabs * (TAB_WIDTH + TAB_GAP)
+	tabBar.Size = UDim2.fromOffset(width, 34)
+	title.Size = UDim2.new(1, -32 - width, 0, 30)
+	limit.MaxSize = if #tabs > 0 then TABS_PANEL_SIZE else PANEL_SIZE
+	panel.Size = UDim2.fromScale(0.9, if #tabs > 0 then 0.96 else 0.8) -- plus haut : utile sur téléphone
+	for index, entry in tabs do
+		local button = Instance.new("TextButton")
+		button.Name = `Tab{entry.text}`
+		button.LayoutOrder = index
+		button.Size = UDim2.fromOffset(TAB_WIDTH, 34)
+		button.Text = entry.text
+		UiStyle.box(button, entry.color)
+		UiStyle.text(button, 16)
+		local bright = entry.color.R * 0.3 + entry.color.G * 0.59 + entry.color.B * 0.11 > 0.55
+		button.TextColor3 = if bright then Color3.new(0, 0, 0) else Color3.new(1, 1, 1)
+		button.BackgroundTransparency = if index == tab then 0 else 0.55
+		if index == tab then
+			local stroke = Instance.new("UIStroke")
+			stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+			stroke.Color = Color3.new(1, 1, 1)
+			stroke.Thickness = 2
+			stroke.Parent = button
+		end
+		button.Activated:Connect(function()
+			tab = index
+			render()
+			scrollToFocus()
+			if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
+				GuiService.SelectedObject = tabBar:FindFirstChild(`Tab{entry.text}`) :: GuiObject
+			end
+		end)
+		button.Parent = tabBar
+	end
 end
 
 function render()
@@ -153,16 +255,19 @@ function render()
 			child:Destroy()
 		end
 	end
+	renderTabs()
 	closeButton.Text = "Fermer" .. UiStyle.hint(closeAction)
 	if not state then
 		return
 	end
 	if menu then
 		title.Text = menu.title
-		for order, row in menu.rows do
-			addRow(order, row.text, row.button, row.argument)
+		local current = menu.tabs and menu.tabs[tab]
+		local rows = if current then current.rows else menu.rows
+		for order, row in rows do
+			addMenuRow(order, row)
 		end
-		if #menu.rows == 0 then
+		if #rows == 0 then
 			addRow(1, menu.empty, nil, nil)
 		end
 	elseif kind == "fence" then
@@ -211,10 +316,12 @@ Remotes:WaitForChild("OpenTrade").OnClientEvent:Connect(function(newKind: string
 	local thisOpen = openId
 	kind = newKind
 	menu = newMenu
-	message.Text = ""
+	tab = 1
+	message.Text = if newMenu and newMenu.note then newMenu.note else ""
 	state = Remotes.GetState:InvokeServer()
 	render()
 	gui.Enabled = true
+	scrollToFocus()
 	context.Enabled = true
 	-- Se ferme si le joueur s'éloigne du vendeur ou meurt.
 	while kind and openId == thisOpen do

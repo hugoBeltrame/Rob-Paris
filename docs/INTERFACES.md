@@ -48,7 +48,7 @@ Workspace
 | `PedNode`, `PoliceNode` | `Id`, `Links` (liste d'Id séparés par des virgules) | — | Graphe de navigation des IA |
 | `VehicleNode` | `Id`, `Links`, `SpeedLimit` | — | Circulation |
 | `RoadNode` | `Id`, `Links`, `RoadName` | — | GPS et mini-carte |
-| `MetroStation` | `Id`, `DisplayName`, `Lines` (`"2,12"`), `ArrivalSpawnId` | — | Téléportation en métro |
+| `MetroStation` | `Id` (liste dans `Config/MetroLines`), `DisplayName`, `Lines` (`"2,12"`), `ArrivalSpawnId` | — | Téléportation en métro |
 | `AnimAnchor` | `Id`, `ForInteractionId` | — | Position et orientation exactes du joueur pendant l'animation |
 
 ## 4. Données du côté gameplay (propriété de Hugo)

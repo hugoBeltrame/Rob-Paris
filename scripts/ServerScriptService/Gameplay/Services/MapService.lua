@@ -6,6 +6,8 @@ local Workspace = game:GetService("Workspace")
 
 local PLACE_NAMES = { fence = "Receleur", vendor = "Boutique", atm = "Distributeur", cash_register = "Supérette" }
 
+local RequestGuard = require(script.Parent.RequestGuard)
+
 local MapService = {}
 
 local function flat(v: Vector3): Vector2
@@ -56,8 +58,8 @@ end
 
 function MapService.start()
 	local map = build()
-	ReplicatedStorage.Remotes.GetMap.OnServerInvoke = function()
-		return map
+	ReplicatedStorage.Remotes.GetMap.OnServerInvoke = function(player: Player)
+		return if RequestGuard.allow(player, "GetMap") then map else nil
 	end
 end
 

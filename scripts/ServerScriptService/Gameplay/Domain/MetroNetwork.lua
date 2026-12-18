@@ -1,41 +1,48 @@
 --!strict
--- Réseau de métro : deux stations sont reliées si elles partagent une ligne.
-export type Station = { id: string, name: string, lines: { string }, arrivalSpawnId: string }
-export type Destination = { station: Station, directLine: string? }
+-- Réseau de métro : lignes, correspondances et trajet le plus simple. Logique pure.
+export type Line = { id: string, color: Color3, stations: { string } }
+export type Leg = { line: string, to: string }
+
+local CHANGE_COST = 1000 -- un changement compte toujours plus que des stations en plus
 
 local MetroNetwork = {}
 
-local function sharedLine(a: Station, b: Station): string?
-	for _, line in a.lines do
-		if table.find(b.lines, line) then
-			return line
+-- Numéros des lignes qui passent par la station, dans l'ordre du réseau.
+function MetroNetwork.linesAt(lines: { Line }, stationId: string): { string }
+	local ids = {}
+	for _, line in lines do
+		if table.find(line.stations, stationId) then
+			table.insert(ids, line.id)
 		end
 	end
-	return nil
+	return ids
 end
 
--- Stations accessibles depuis fromId, correspondances comprises, triées par nom.
-function MetroNetwork.destinations(stations: { [string]: Station }, fromId: string): { Destination }
-	local from = stations[fromId]
-	if not from then
-		return {}
-	end
-	local seen = { [fromId] = true }
-	local queue, result = { from }, {}
+-- Trajet avec le moins de changements, puis le moins de stations. nil si rien ne relie les deux.
+-- Une correspondance peut se faire dans une station encore fermée au public.
+function MetroNetwork.route(lines: { Line }, fromId: string, toId: string): { Leg }?
+	local best: { [string]: { cost: number, legs: { Leg } } } = { [fromId] = { cost = 0, legs = {} } }
+	local queue = { fromId }
 	while #queue > 0 do
-		local current = table.remove(queue) :: Station
-		for id, station in stations do
-			if not seen[id] and sharedLine(current, station) then
-				seen[id] = true
-				table.insert(queue, station)
-				table.insert(result, { station = station, directLine = sharedLine(from, station) })
+		local id = table.remove(queue, 1) :: string
+		local here = best[id]
+		for _, line in lines do
+			local from = table.find(line.stations, id)
+			if from then
+				for index, nextId in line.stations do
+					local cost = here.cost + CHANGE_COST + math.abs(index - from)
+					if not best[nextId] or cost < best[nextId].cost then
+						local legs = table.clone(here.legs)
+						table.insert(legs, { line = line.id, to = nextId })
+						best[nextId] = { cost = cost, legs = legs }
+						table.insert(queue, nextId)
+					end
+				end
 			end
 		end
 	end
-	table.sort(result, function(a, b)
-		return a.station.name < b.station.name
-	end)
-	return result
+	local found = best[toId]
+	return if found and fromId ~= toId then found.legs else nil
 end
 
 return MetroNetwork

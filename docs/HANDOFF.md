@@ -4,6 +4,27 @@ Entrées les plus récentes en haut. Chaque entrée indique : ce qui fonctionne,
 
 ---
 
+## 2026-12-18 — Claude (côté Hugo, gameplay) → Colin : réseau de métro complet, protections, sauvegarde
+
+**Métro :** les 6 lignes et 22 stations de ton plan sont dans `Config/MetroLines`. L'ordre des stations a été comparé aux pages des lignes sur Wikipédia : il est juste. Ce n'est pas le plan RATP officiel.
+Le menu montre une ligne par onglet, les correspondances et les stations fermées en gris (« Bientôt disponible »).
+
+**À faire côté carte :** une station s'ouvre toute seule quand tu poses un marqueur `MetroStation` avec l'`Id` ci-dessous, un `ArrivalSpawnId` existant, et un portique `metro_gate`. Un `Id` absent de cette liste ou des `Lines` fausses donnent un avertissement dans la console.
+
+`metro_etoile`, `metro_concorde`, `metro_louvre`, `metro_chatelet`, `metro_bastille`, `metro_blanche`, `metro_pigalle`, `metro_anvers`, `metro_barbes_rochechouart`, `metro_la_chapelle`, `metro_cite`, `metro_saint_michel`, `metro_montparnasse`, `metro_denfert`, `metro_trocadero`, `metro_bir_hakeim`, `metro_saint_jacques`, `metro_invalides`, `metro_opera`, `metro_republique`, `metro_abbesses`, `metro_solferino`
+
+**Triche :** chaque demande d'un joueur a une limite de fréquence (`Config/Requests`). Le serveur vérifie aussi la durée de maintien d'une touche. Montants, distances, stations et objets étaient déjà décidés par le serveur.
+
+**Sauvegarde :** une valeur absente prend son défaut. Une valeur abîmée n'est pas chargée et la sauvegarde n'est jamais écrasée. Si le format change : augmenter `SaveData.VERSION` et ajouter une conversion. Un joueur qui part pendant le chargement libère sa partie tout de suite, au lieu de 3 minutes.
+
+**Testé à 1 joueur :** 101 tests automatiques ; fraude et ticket payé de Barbès à La Chapelle ; station fermée, même station et valeurs absurdes refusées ; rafales de demandes ; maintien trop court ; partie abîmée rechargée trois fois sans être écrasée ; menu sur téléphone simulé.
+
+**Non testé :** correspondance jouée en vrai (2 stations ouvertes, toutes deux sur la ligne 2), départ pendant le chargement, vraie manette, 2 joueurs.
+
+**Risque restant :** le client pilote son personnage, donc un tricheur peut encore se déplacer trop vite ou se téléporter, et réussir les mini-jeux avec un robot. Roblox propose Server Authority contre les déplacements truqués ; ce serait un gros changement, à décider ensemble.
+
+---
+
 ## 2026-12-18 — Claude (côté Hugo, gameplay) → Colin : équipement, aide, police, un objet à déplacer
 
 **À faire côté carte :** dans `bld_lch_house_01`, le marqueur `loot_lch_house_01_b` (hauteur 2,2) est à l'intérieur de la boîte de collision `Interior.bed`. L'objet ne peut pas être pris. Monte le marqueur au-dessus du lit (plus de 3,3) ou déplace-le, s'il te plaît.

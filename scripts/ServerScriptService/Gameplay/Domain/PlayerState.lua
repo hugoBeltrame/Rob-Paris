@@ -2,7 +2,7 @@
 -- État d'un joueur : sacoche et argent liquide. Logique pure, sans service Roblox.
 -- Chaque gain ou retrait porte un identifiant de transaction (txId) : le même txId
 -- n'est jamais appliqué deux fois. Les méthodes renvoient (succès, code d'erreur).
-local SAVE_VERSION = 1
+local SaveData = require(script.Parent.SaveData)
 
 local PlayerState = {}
 PlayerState.__index = PlayerState
@@ -283,23 +283,22 @@ function PlayerState.setTutorialStep(self: PlayerState, step: number)
 	self._tutorialStep = step
 end
 
--- Données à sauvegarder. Augmenter SAVE_VERSION et convertir dans restore si le format change.
+-- Données à sauvegarder. Si le format change : augmenter SaveData.VERSION et ajouter une conversion.
 function PlayerState.export(self: PlayerState)
 	local items = {}
 	for _, entry in self._entries do
 		table.insert(items, entry.itemId)
 	end
 	return {
-		version = SAVE_VERSION, cash = self._cash, capacity = self._capacity, items = items,
+		version = SaveData.VERSION, cash = self._cash, capacity = self._capacity, items = items,
 		owned = table.clone(self._owned), flags = table.clone(self._flags), tutorialStep = self._tutorialStep,
 		jailSeconds = self._jailSeconds, bank = self._bank, xp = self._xp, settings = self._settings,
 	}
 end
 
 -- Remplit un état neuf. Les valeurs manquantes gardent leur défaut ; un objet supprimé du jeu est ignoré.
-function PlayerState.restore(self: PlayerState, data: any)
-	assert(type(data) == "table" and type(data.version) == "number", "sauvegarde illisible")
-	assert(data.version <= SAVE_VERSION, "sauvegarde plus récente que ce serveur")
+function PlayerState.restore(self: PlayerState, raw: any)
+	local data = SaveData.read(raw)
 	self._cash = data.cash or self._cash
 	self._capacity = math.max(self._capacity, data.capacity or 0)
 	self._owned = table.clone(data.owned or {})

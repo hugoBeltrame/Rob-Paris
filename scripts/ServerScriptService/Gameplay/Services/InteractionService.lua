@@ -21,6 +21,8 @@ local busyPlayers: { [Player]: boolean } = {}
 local busyTargets: { [BasePart]: boolean } = {}
 local lastUse: { [Player]: number } = {}
 local prompts: { [BasePart]: ProximityPrompt } = {}
+local holds: { [Player]: { prompt: ProximityPrompt, at: number } } = {}
+local HOLD_TOLERANCE = 0.4 -- écart accepté sur la durée, à cause du réseau
 
 local function onTriggered(player: Player, marker: BasePart, handler: Handler)
 	local now = os.clock()
@@ -85,7 +87,17 @@ function InteractionService.addMarker(marker: BasePart)
 	prompt.MaxActivationDistance = Config.MaxDistance
 	prompt.Exclusivity = Enum.ProximityPromptExclusivity.OneGlobally
 	prompt.RequiresLineOfSight = not NO_LINE_OF_SIGHT[interactionType] and marker:GetAttribute("IgnoreLineOfSight") ~= true
+	prompt.PromptButtonHoldBegan:Connect(function(player)
+		holds[player] = { prompt = prompt, at = os.clock() }
+	end)
 	prompt.Triggered:Connect(function(player)
+		if prompt.HoldDuration > 0 then
+			local hold = holds[player]
+			holds[player] = nil
+			if not hold or hold.prompt ~= prompt or os.clock() - hold.at < prompt.HoldDuration - HOLD_TOLERANCE then
+				return
+			end
+		end
 		onTriggered(player, marker, handler)
 	end)
 	prompt.Parent = marker
@@ -107,6 +119,7 @@ function InteractionService.start()
 	Players.PlayerRemoving:Connect(function(player)
 		busyPlayers[player] = nil
 		lastUse[player] = nil
+		holds[player] = nil
 	end)
 end
 

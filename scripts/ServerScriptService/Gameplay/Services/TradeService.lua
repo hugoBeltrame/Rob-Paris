@@ -8,6 +8,7 @@ local InteractionConfig = require(ReplicatedStorage.Config.Interaction)
 local Shop = require(ReplicatedStorage.Config.Shop)
 local GameEvents = require(script.Parent.GameEvents)
 local PlayerService = require(script.Parent.PlayerService)
+local RequestGuard = require(script.Parent.RequestGuard)
 local Remotes = ReplicatedStorage.Remotes
 
 local MAX_DISTANCE = InteractionConfig.MaxDistance + InteractionConfig.DistanceTolerance
@@ -19,7 +20,11 @@ local MESSAGES: { [string]: string } = {
 	missing_item = "Cet objet n'est plus dans ta sacoche.",
 }
 
-export type Menu = { title: string, rows: { { text: string, button: string, argument: any } }, empty: string }
+-- detail : deuxième ligne plus petite. other : second bouton. muted : ligne grisée.
+-- focus : la liste s'ouvre à cette hauteur.
+export type Row = { text: string, detail: string?, button: string?, argument: any, other: { button: string, argument: any }?, muted: boolean?, focus: boolean? }
+-- Avec tabs, chaque onglet a ses propres lignes et rows reste vide.
+export type Menu = { title: string, rows: { Row }, empty: string, tabs: { { text: string, color: Color3, rows: { Row } } }?, note: string? }
 type Build = (player: Player, marker: BasePart) -> Menu
 -- Peut renvoyer un menu à jour, affiché à la place de l'ancien.
 type Act = (player: Player, marker: BasePart, argument: unknown) -> (boolean, string, Menu?)
@@ -34,7 +39,7 @@ local function readUids(value: unknown): { number }?
 	end
 	local uids = {}
 	for _, uid in value :: { unknown } do
-		if type(uid) ~= "number" then
+		if type(uid) ~= "number" or uid ~= uid then
 			return nil
 		end
 		table.insert(uids, uid)
@@ -48,6 +53,9 @@ function TradeService.isNear(player: Player, marker: BasePart): boolean
 end
 
 local function trade(player: Player, argument: unknown): (boolean, string, Menu?)
+	if not RequestGuard.allow(player, "Trade") then
+		return false, "Attends un instant."
+	end
 	local marker = current[player]
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")

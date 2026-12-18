@@ -5,12 +5,13 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Items = require(ReplicatedStorage.Config.Items)
 local MetroService = require(script.Parent.MetroService)
 local PlayerService = require(script.Parent.PlayerService)
+local RequestGuard = require(script.Parent.RequestGuard)
 local Remotes = ReplicatedStorage.Remotes
 
 local SatchelService = {}
 
 local function discard(player: Player, uid: unknown)
-	if type(uid) ~= "number" then
+	if type(uid) ~= "number" or not RequestGuard.allow(player, "DiscardItem") then
 		return
 	elseif MetroService.isChecked(player) then
 		Remotes.Notify:FireClient(player, "Impossible de jeter un objet pendant un contrôle.")

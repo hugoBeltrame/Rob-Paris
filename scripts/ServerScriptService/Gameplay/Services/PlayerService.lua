@@ -12,6 +12,7 @@ local Items = require(ReplicatedStorage.Config.Items)
 local PlayerState = require(script.Parent.Parent.Domain.PlayerState)
 local SessionStore = require(script.Parent.Parent.Domain.SessionStore)
 local GameEvents = require(script.Parent.GameEvents)
+local RequestGuard = require(script.Parent.RequestGuard)
 local LevelCurve = require(ReplicatedStorage.Shared.LevelCurve)
 local SettingsRules = require(ReplicatedStorage.Shared.SettingsRules)
 local Remotes = ReplicatedStorage.Remotes
@@ -21,7 +22,6 @@ local AUTOSAVE_SECONDS = 60
 -- Dans Studio, l'accès aux API peut être coupé : inutile d'insister.
 local LOAD_ATTEMPTS = if RunService:IsStudio() then 1 else 4
 local RETRY_SECONDS = 3
-local SETTINGS_COOLDOWN = 0.2
 
 local PlayerService = {}
 local states: { [Player]: PlayerState.PlayerState } = {}
@@ -71,12 +71,31 @@ local function saveData(player: Player, data: any, release: boolean)
 	end
 end
 
+-- Joueur parti pendant le chargement : sans cela, sa partie resterait verrouillée 3 minutes ailleurs.
+local function releaseUnused(userId: number, data: any)
+	if not session or Players:GetPlayerByUserId(userId) then
+		return -- déjà revenu : il utilise ce verrou
+	end
+	savingUsers[userId] = true
+	local ok, problem = pcall(session.save, session, keyOf(userId), userId, data, true)
+	savingUsers[userId] = nil
+	if not ok then
+		warn(`[Sauvegarde] libération {userId} : {problem}`)
+	end
+end
+
 local function onPlayerAdded(player: Player)
 	while savingUsers[player.UserId] do
 		task.wait() -- retour rapide sur le même serveur : attendre la fin de l'écriture
 	end
 	local state = PlayerState.new(Items, { capacity = Balance.SatchelCapacity, cash = Balance.StartingCash })
 	local loaded, data = loadData(player)
+	if player.Parent ~= Players then
+		if loaded then
+			releaseUnused(player.UserId, data)
+		end
+		return
+	end
 	if loaded and data then
 		local ok, problem = pcall(state.restore, state, data)
 		if not ok then
@@ -84,9 +103,6 @@ local function onPlayerAdded(player: Player)
 			loaded = false
 			state = PlayerState.new(Items, { capacity = Balance.SatchelCapacity, cash = Balance.StartingCash })
 		end
-	end
-	if player.Parent ~= Players then
-		return
 	end
 	saveable[player] = loaded
 	states[player] = state
@@ -327,23 +343,18 @@ function PlayerService.start()
 			task.wait()
 		end
 	end)
-	local lastSettings: { [Player]: number } = {}
 	Remotes.SaveSettings.OnServerEvent:Connect(function(player: Player, raw: unknown)
-		if os.clock() - (lastSettings[player] or -math.huge) < SETTINGS_COOLDOWN then
+		if not RequestGuard.allow(player, "SaveSettings") then
 			return
 		end
-		lastSettings[player] = os.clock()
 		apply(player, function(state)
 			state:setSettings(SettingsRules.clean(raw))
 			return true
 		end)
 	end)
-	Players.PlayerRemoving:Connect(function(player)
-		lastSettings[player] = nil
-	end)
 	Remotes.GetState.OnServerInvoke = function(player)
 		local state = getState(player)
-		return if state then state:snapshot() else nil
+		return if state and RequestGuard.allow(player, "GetState") then state:snapshot() else nil
 	end
 end
 

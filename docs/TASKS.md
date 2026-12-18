@@ -43,3 +43,6 @@ Avant de prendre une tâche, vérifie qu'elle n'est pas déjà attribuée et met
 | T2.23 | Kit de précision, grande sacoche, maisons plus rentables | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T2.21 | Déplacer `loot_lch_house_01_b` (Colin) |
 | T2.24 | Écran « Commandes et conseils », fin du tutoriel | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T2.1 | Objectif facultatif quand un 2e quartier existera |
 | T2.25 | Police : recherche autour du dernier endroit connu | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T2.6 | Essayer avec le métro et à 2 joueurs |
+| T2.26 | Métro : 6 lignes, correspondances, stations à venir | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T2.23 | Marqueurs des 20 autres stations (Colin) |
+| T2.27 | Limites de fréquence et contrôle des demandes | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T2.26 | Décider pour Server Authority |
+| T2.28 | Versions et contrôle des sauvegardes | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T2.26 | Essayer un départ pendant le chargement |

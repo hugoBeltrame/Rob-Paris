@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Config.Metro)
+local NetworkConfig = require(ReplicatedStorage.Config.MetroLines)
 local MetroNetwork = require(script.Parent.Parent.Domain.MetroNetwork)
 local StationCheck = require(script.Parent.Parent.Domain.StationCheck)
 local GameEvents = require(script.Parent.GameEvents)
@@ -16,8 +17,11 @@ local WantedService = require(script.Parent.WantedService)
 local findGround = require(script.Parent.findGround)
 local Notify = ReplicatedStorage.Remotes.Notify
 
+type Station = { id: string, name: string, arrivalSpawnId: string }
+
 local MetroService = {}
-local stations: { [string]: MetroNetwork.Station } = {}
+local stations: { [string]: Station } = {} -- ouvertes : marqueur posé et point d'arrivée connu
+local lines: { MetroNetwork.Line } = NetworkConfig.Lines
 local arrivals: { [string]: BasePart } = {}
 local travelling: { [Player]: boolean } = {}
 local lastTravel: { [Player]: number } = {}
@@ -79,6 +83,36 @@ local function open(player: Player, gate: BasePart): string?
 	return TradeService.open(player, gate)
 end
 
+local function describeRoute(legs: { MetroNetwork.Leg }): string
+	local text = `Ligne {legs[1].line}`
+	for index = 2, #legs do
+		text ..= `, puis {legs[index].line} à {NetworkConfig.Stations[legs[index - 1].to]}`
+	end
+	return text
+end
+
+local function stationRow(fromId: string, id: string, lineId: string): TradeService.Row
+	local others = {}
+	for _, other in MetroNetwork.linesAt(lines, id) do
+		if other ~= lineId then
+			table.insert(others, other)
+		end
+	end
+	local change = if #others > 0 then ` · Correspondance {table.concat(others, ", ")}` else ""
+	local name = NetworkConfig.Stations[id]
+	if id == fromId then
+		return { text = name, detail = "Tu es ici" .. change, focus = true }
+	end
+	local legs = MetroNetwork.route(lines, fromId, id)
+	if not stations[id] or not legs then
+		return { text = name, detail = "Bientôt disponible" .. change, muted = true }
+	end
+	return {
+		text = name, detail = describeRoute(legs) .. change,
+		button = `Payer {Config.Fare} €`, argument = `pay:{id}`, other = { button = "Frauder", argument = `fraud:{id}` },
+	}
+end
+
 local function buildMenu(player: Player, gate: BasePart): TradeService.Menu
 	if checks[player] then
 		return {
@@ -91,13 +125,24 @@ local function buildMenu(player: Player, gate: BasePart): TradeService.Menu
 		}
 	end
 	local stationId = gate:GetAttribute("StationId") :: string
-	local rows = {}
-	for _, destination in MetroNetwork.destinations(stations, stationId) do
-		local route = if destination.directLine then `ligne {destination.directLine}` else "correspondance"
-		table.insert(rows, { text = `{destination.station.name} ({route})`, button = `Payer {Config.Fare} €`, argument = `pay:{destination.station.id}` })
-		table.insert(rows, { text = `{destination.station.name}, sans ticket`, button = "Frauder", argument = `fraud:{destination.station.id}` })
+	local here = stations[stationId]
+	if not here then
+		return { title = "Métro", rows = {}, empty = "Cette station est fermée pour l'instant." }
 	end
-	return { title = stations[stationId].name, rows = rows, empty = "Aucune autre station ouverte." }
+	local tabs = {}
+	-- Les lignes de cette station d'abord, puis les autres.
+	for _, atStation in { true, false } do
+		for _, line in lines do
+			if (table.find(line.stations, stationId) ~= nil) == atStation then
+				local rows = {}
+				for _, id in line.stations do
+					table.insert(rows, stationRow(stationId, id, line.id))
+				end
+				table.insert(tabs, { text = line.id, color = line.color, rows = rows })
+			end
+		end
+	end
+	return { title = here.name, rows = {}, empty = "", tabs = tabs, note = `Ticket : {Config.Fare} €, correspondances comprises.` }
 end
 
 local function answerCheck(player: Player, gate: BasePart, argument: unknown): (boolean, string, TradeService.Menu?)
@@ -121,12 +166,8 @@ local function travel(player: Player, gate: BasePart, argument: unknown): (boole
 	if mode ~= "pay" and mode ~= "fraud" then
 		return false, "Choix inconnu."
 	end
-	local destination: MetroNetwork.Station?
-	for _, candidate in MetroNetwork.destinations(stations, gate:GetAttribute("StationId") :: string) do
-		if candidate.station.id == stationId then
-			destination = candidate.station
-		end
-	end
+	local fromId = gate:GetAttribute("StationId") :: string
+	local destination = if stations[fromId] and MetroNetwork.route(lines, fromId, stationId) then stations[stationId] else nil
 	local refused = refusal(player)
 	if not destination then
 		return false, "Station inconnue."
@@ -153,6 +194,10 @@ local function travel(player: Player, gate: BasePart, argument: unknown): (boole
 	if player.Character ~= character or not humanoid or humanoid.Health <= 0 or not TradeService.isNear(player, gate) then
 		return false, "Trajet annulé."
 	end
+	refused = refusal(player) -- une poursuite a pu commencer entre-temps
+	if refused then
+		return false, refused
+	end
 	-- Le ticket n'est débité qu'au moment du départ.
 	if mode == "pay" and not PlayerService.debit(player, Config.Fare, PlayerService.newTransactionId()) then
 		return false, "Pas assez d'argent liquide."
@@ -170,13 +215,16 @@ function MetroService.start()
 	end
 	for _, marker in CollectionService:GetTagged("MetroStation") do
 		local id, arrivalSpawnId = marker:GetAttribute("Id") :: string, marker:GetAttribute("ArrivalSpawnId") :: string
-		if arrivals[arrivalSpawnId] then
-			stations[id] = {
-				id = id, name = marker:GetAttribute("DisplayName") :: string,
-				lines = string.split(marker:GetAttribute("Lines") :: string, ","), arrivalSpawnId = arrivalSpawnId,
-			}
-		else
+		local expected = table.concat(MetroNetwork.linesAt(lines, id), ",")
+		if not NetworkConfig.Stations[id] then
+			warn(`[Métro] {marker:GetFullName()} : "{id}" absent de Config.MetroLines`)
+		elseif not arrivals[arrivalSpawnId] then
 			warn(`[Métro] {marker:GetFullName()} : ArrivalSpawnId inconnu`)
+		else
+			if marker:GetAttribute("Lines") ~= expected then
+				warn(`[Métro] {marker:GetFullName()} : Lines devrait être "{expected}"`)
+			end
+			stations[id] = { id = id, name = NetworkConfig.Stations[id], arrivalSpawnId = arrivalSpawnId }
 		end
 	end
 	TradeService.registerMenu("metro_gate", buildMenu, travel)

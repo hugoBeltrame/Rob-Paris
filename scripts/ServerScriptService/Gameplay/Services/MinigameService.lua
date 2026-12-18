@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local MinigameSession = require(script.Parent.Parent.Domain.MinigameSession)
 local PlayerService = require(script.Parent.PlayerService)
+local RequestGuard = require(script.Parent.RequestGuard)
 local LevelCurve = require(ReplicatedStorage.Shared.LevelCurve)
 local SettingsConfig = require(ReplicatedStorage.Config.Settings)
 local Remote = ReplicatedStorage.Remotes.Minigame
@@ -84,7 +85,7 @@ end
 function MinigameService.start()
 	Remote.OnServerEvent:Connect(function(player: Player, id: unknown, action: unknown, elapsed: unknown)
 		local game_ = running[player]
-		if not game_ or game_.id ~= id or game_.outcome then
+		if not game_ or game_.id ~= id or game_.outcome or not RequestGuard.allow(player, "Minigame") then
 			return
 		elseif action == "cancel" then
 			game_.outcome = "cancelled"

@@ -8,6 +8,7 @@ local Config = require(ReplicatedStorage.Config.Stores)
 local GameEvents = require(script.Parent.GameEvents)
 local JailService = require(script.Parent.JailService)
 local PlayerService = require(script.Parent.PlayerService)
+local RequestGuard = require(script.Parent.RequestGuard)
 local RigFactory = require(script.Parent.RigFactory)
 local Remote = ReplicatedStorage.Remotes.Weapon
 
@@ -120,7 +121,9 @@ end
 
 function WeaponService.start()
 	Remote.OnServerEvent:Connect(function(player: Player, action: unknown, look: unknown)
-		if action == "aim" and typeof(look) == "Vector3" then
+		if not RequestGuard.allow(player, "Weapon") then
+			return
+		elseif action == "aim" and typeof(look) == "Vector3" then
 			local length = look.Magnitude
 			if length > 0.5 and length < 2 then -- écarte aussi les valeurs non numériques
 				raise(player, look)
