@@ -14,6 +14,7 @@ local Npcs = require(ReplicatedStorage.Config.Npcs)
 local LootRoller = require(script.Parent.Parent.Domain.LootRoller)
 local InteractionService = require(script.Parent.InteractionService)
 local MinigameService = require(script.Parent.MinigameService)
+local GameEvents = require(script.Parent.GameEvents)
 local PlayerService = require(script.Parent.PlayerService)
 
 -- Animations standard de Roblox, en attendant les nôtres.
@@ -186,6 +187,7 @@ local function pickpocket(player: Player, marker: BasePart): string?
 		npc.loot = nil
 		PlayerService.setFlag(player, GUARANTEED_FLAG)
 		pausePickpocket(npc)
+		GameEvents.fire("TheftSucceeded", player, { itemId = itemId })
 		return `+ {Items[itemId].name}`
 	elseif outcome == "lost" then
 		local position = if player.Character then player.Character:GetPivot().Position else npc.root.Position

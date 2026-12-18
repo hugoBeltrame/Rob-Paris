@@ -1,23 +1,109 @@
 --!strict
 -- Possède l'état des joueurs. Seul ce service modifie argent et sacoche, côté serveur.
--- Pas encore de sauvegarde : l'état est perdu à la déconnexion (phase 2).
+-- La partie est chargée à l'arrivée, puis sauvegardée régulièrement et au départ.
+local DataStoreService = game:GetService("DataStoreService")
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local Balance = require(ReplicatedStorage.Config.Balance)
 local Items = require(ReplicatedStorage.Config.Items)
 local PlayerState = require(script.Parent.Parent.Domain.PlayerState)
+local SessionStore = require(script.Parent.Parent.Domain.SessionStore)
+local GameEvents = require(script.Parent.GameEvents)
 local Remotes = ReplicatedStorage.Remotes
+
+local STORE_NAME = if RunService:IsStudio() then "PlayerData_Studio" else "PlayerData"
+local AUTOSAVE_SECONDS = 60
+-- Dans Studio, l'accès aux API peut être coupé : inutile d'insister.
+local LOAD_ATTEMPTS = if RunService:IsStudio() then 1 else 4
+local RETRY_SECONDS = 3
 
 local PlayerService = {}
 local states: { [Player]: PlayerState.PlayerState } = {}
 
+local saveable: { [Player]: boolean } = {} -- faux si le chargement a échoué : ne jamais écraser
+local savingUsers: { [number]: boolean } = {}
+local session: SessionStore.SessionStore? = nil
+
 local function getState(player: Player): PlayerState.PlayerState?
-	if not states[player] and player.Parent == Players then
-		states[player] = PlayerState.new(Items, { capacity = Balance.SatchelCapacity, cash = Balance.StartingCash })
-	end
 	return states[player]
+end
+
+local function keyOf(userId: number): string
+	return `Player_{userId}`
+end
+
+-- Renvoie (chargé, données). Attend si un autre serveur termine sa sauvegarde.
+local function loadData(player: Player): (boolean, any)
+	local failures = 0
+	while session and player.Parent == Players and failures < LOAD_ATTEMPTS do
+		local ok, status, data = pcall(session.load, session, keyOf(player.UserId), player.UserId)
+		if ok and status == "ok" then
+			return true, data
+		elseif not ok then
+			failures += 1
+			warn(`[Sauvegarde] lecture {player.UserId} : {status}`)
+		end
+		task.wait(RETRY_SECONDS)
+	end
+	return false, nil
+end
+
+local function saveData(player: Player, data: any, release: boolean)
+	if not session or not saveable[player] then
+		return
+	end
+	for _ = 1, LOAD_ATTEMPTS do
+		local ok, result = pcall(session.save, session, keyOf(player.UserId), player.UserId, data, release)
+		if ok then
+			if not result then
+				warn(`[Sauvegarde] {player.UserId} : partie reprise par un autre serveur`)
+			end
+			return
+		end
+		warn(`[Sauvegarde] écriture {player.UserId} : {result}`)
+		task.wait(RETRY_SECONDS)
+	end
+end
+
+local function onPlayerAdded(player: Player)
+	while savingUsers[player.UserId] do
+		task.wait() -- retour rapide sur le même serveur : attendre la fin de l'écriture
+	end
+	local state = PlayerState.new(Items, { capacity = Balance.SatchelCapacity, cash = Balance.StartingCash })
+	local loaded, data = loadData(player)
+	if loaded and data then
+		local ok, problem = pcall(state.restore, state, data)
+		if not ok then
+			warn(`[Sauvegarde] {player.UserId} : {problem}`)
+			loaded = false
+			state = PlayerState.new(Items, { capacity = Balance.SatchelCapacity, cash = Balance.StartingCash })
+		end
+	end
+	if player.Parent ~= Players then
+		return
+	end
+	saveable[player] = loaded
+	states[player] = state
+	if not loaded then
+		Remotes.Notify:FireClient(player, "Sauvegarde indisponible : cette partie ne sera pas gardée.")
+	end
+	Remotes.StateChanged:FireClient(player, state:snapshot())
+	GameEvents.fire("PlayerReady", player)
+end
+
+local function onPlayerRemoving(player: Player)
+	local state = states[player]
+	if not state then
+		return
+	end
+	states[player] = nil
+	savingUsers[player.UserId] = true
+	saveData(player, state:export(), true)
+	savingUsers[player.UserId] = nil
+	saveable[player] = nil
 end
 
 local function apply(player: Player, change: (PlayerState.PlayerState) -> (boolean, string?)): (boolean, string?)
@@ -28,6 +114,7 @@ local function apply(player: Player, change: (PlayerState.PlayerState) -> (boole
 	local ok, reason = change(state)
 	if ok then
 		Remotes.StateChanged:FireClient(player, state:snapshot())
+		GameEvents.fire("StateChanged", player)
 	end
 	return ok, reason
 end
@@ -92,9 +179,54 @@ function PlayerService.setFlag(player: Player, flag: string)
 	end
 end
 
+function PlayerService.isReady(player: Player): boolean
+	return states[player] ~= nil
+end
+
+function PlayerService.getCash(player: Player): number
+	local state = getState(player)
+	return if state then state:getCash() else 0
+end
+
+function PlayerService.getTutorialStep(player: Player): number?
+	local state = getState(player)
+	return if state then state:getTutorialStep() else nil
+end
+
+function PlayerService.setTutorialStep(player: Player, step: number)
+	local state = getState(player)
+	if state then
+		state:setTutorialStep(step)
+	end
+end
+
+-- À appeler après l'enregistrement des écouteurs de GameEvents.
 function PlayerService.start()
-	Players.PlayerRemoving:Connect(function(player)
-		states[player] = nil
+	local ok, store = pcall(DataStoreService.GetDataStore, DataStoreService, STORE_NAME)
+	if ok then
+		session = SessionStore.new(store :: any, HttpService:GenerateGUID(false), os.time)
+	else
+		warn(`[Sauvegarde] indisponible : {store}`)
+	end
+	Players.PlayerAdded:Connect(onPlayerAdded)
+	for _, player in Players:GetPlayers() do
+		task.spawn(onPlayerAdded, player)
+	end
+	Players.PlayerRemoving:Connect(onPlayerRemoving)
+	task.spawn(function()
+		while task.wait(AUTOSAVE_SECONDS) do
+			for player, state in table.clone(states) do
+				task.spawn(saveData, player, state:export(), false)
+			end
+		end
+	end)
+	game:BindToClose(function()
+		for _, player in Players:GetPlayers() do
+			task.spawn(onPlayerRemoving, player)
+		end
+		while next(savingUsers) do
+			task.wait()
+		end
 	end)
 	Remotes.GetState.OnServerInvoke = function(player)
 		local state = getState(player)

@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local InteractionConfig = require(ReplicatedStorage.Config.Interaction)
 local Shop = require(ReplicatedStorage.Config.Shop)
+local GameEvents = require(script.Parent.GameEvents)
 local PlayerService = require(script.Parent.PlayerService)
 local Remotes = ReplicatedStorage.Remotes
 
@@ -48,6 +49,9 @@ local function trade(player: Player, argument: unknown): (boolean, string)
 			return false, "Rien à vendre."
 		end
 		local ok, reason, total = PlayerService.sell(player, uids, txId)
+		if ok then
+			GameEvents.fire("SaleCompleted", player, { total = total })
+		end
 		return ok, if ok then `+ {total} €` else MESSAGES[reason or ""] or "Vente impossible."
 	end
 	for _, product in Shop do

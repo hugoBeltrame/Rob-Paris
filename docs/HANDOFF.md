@@ -12,13 +12,15 @@ Entrées les plus récentes en haut. Chaque entrée indique : ce qui fonctionne,
 
 **À respecter :** ne pas modifier `ServerScriptService.Gameplay`, `ReplicatedStorage` et `StarterPlayerScripts` sans prévenir. Placer la carte dans `Workspace.World`. `TestScene` sera supprimée quand La Chapelle sera prête.
 
-**Tests effectués :** 31 tests automatiques réussis ; parcours complet en jeu à 1 joueur au clavier ; vol, achat et affichage sur un téléphone simulé (Galaxy A06).
+**Ajouté ensuite :** tutoriel guidé en 7 étapes (objectif, flèche, distance) et sauvegarde de la partie.
 
-**Non testé :** 2 joueurs en même temps, vraie manette (bouton Y pour la sacoche), vrai téléphone.
+**Tests effectués :** 39 tests automatiques réussis ; tutoriel joué en entier à 1 joueur ; vol, achat et affichage sur un téléphone simulé (Galaxy A06).
 
-**Limites connues :** pas de sauvegarde, pas de police, pas d'habitants, pas de tutoriel guidé. Prix, difficultés et butin partagé (H5) sont provisoires.
+**Non testé :** sauvegarde réelle (accès de Studio aux API désactivé), 2 joueurs en même temps, vraie manette (bouton Y pour la sacoche), vrai téléphone.
 
-**Suite :** tutoriel guidé, habitants, sauvegarde.
+**Limites connues :** pas de police, pas d'habitants. Prix, difficultés et butin partagé (H5) sont provisoires.
+
+**Suite :** tester la sauvegarde, habitants, puis police.
 
 ---
 

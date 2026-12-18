@@ -10,6 +10,7 @@ local InteractionConfig = require(ReplicatedStorage.Config.Interaction)
 local Minigames = require(ReplicatedStorage.Config.Minigames)
 local InteractionService = require(script.Parent.InteractionService)
 local MinigameService = require(script.Parent.MinigameService)
+local GameEvents = require(script.Parent.GameEvents)
 local PlayerService = require(script.Parent.PlayerService)
 
 local OPEN_ANGLE = math.rad(95)
@@ -62,6 +63,7 @@ local function use(player: Player, marker: BasePart): string?
 	door.locked = false
 	setOpen(door, true)
 	scheduleRelock(door)
+	GameEvents.fire("DoorUnlocked", player, { buildingId = marker:GetAttribute("BuildingId") })
 	return "Porte ouverte."
 end
 

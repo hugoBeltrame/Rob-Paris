@@ -6,6 +6,7 @@ local Balance = require(ReplicatedStorage.Config.Balance)
 local Items = require(ReplicatedStorage.Config.Items)
 local LootTables = require(ReplicatedStorage.Config.LootTables)
 local LootRoller = require(script.Parent.Parent.Domain.LootRoller)
+local GameEvents = require(script.Parent.GameEvents)
 local PlayerService = require(script.Parent.PlayerService)
 
 local LootService = {}
@@ -27,6 +28,7 @@ function LootService.search(player: Player, marker: BasePart): string?
 	if ok then
 		pending[marker] = nil
 		emptyUntil[marker] = os.clock() + Balance.LootContainerRefillSeconds
+		GameEvents.fire("LootCollected", player, { itemId = itemId, buildingId = marker:GetAttribute("BuildingId") })
 		return `+ {Items[itemId].name}`
 	end
 	pending[marker] = itemId

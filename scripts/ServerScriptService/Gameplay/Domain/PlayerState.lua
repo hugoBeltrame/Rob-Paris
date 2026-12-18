@@ -2,6 +2,8 @@
 -- État d'un joueur : sacoche et argent liquide. Logique pure, sans service Roblox.
 -- Chaque gain ou retrait porte un identifiant de transaction (txId) : le même txId
 -- n'est jamais appliqué deux fois. Les méthodes renvoient (succès, code d'erreur).
+local SAVE_VERSION = 1
+
 local PlayerState = {}
 PlayerState.__index = PlayerState
 
@@ -16,6 +18,7 @@ type Fields = {
 	_applied: { [string]: boolean },
 	_owned: { [string]: boolean },
 	_flags: { [string]: boolean },
+	_tutorialStep: number,
 }
 export type PlayerState = typeof(setmetatable({} :: Fields, PlayerState))
 
@@ -33,6 +36,7 @@ function PlayerState.new(items: { [string]: Item }, options: { capacity: number,
 		_applied = {},
 		_owned = {},
 		_flags = {},
+		_tutorialStep = 1,
 	} :: Fields, PlayerState)
 end
 
@@ -156,6 +160,43 @@ end
 
 function PlayerState.setFlag(self: PlayerState, flag: string)
 	self._flags[flag] = true
+end
+
+function PlayerState.getTutorialStep(self: PlayerState): number
+	return self._tutorialStep
+end
+
+function PlayerState.setTutorialStep(self: PlayerState, step: number)
+	self._tutorialStep = step
+end
+
+-- Données à sauvegarder. Augmenter SAVE_VERSION et convertir dans restore si le format change.
+function PlayerState.export(self: PlayerState)
+	local items = {}
+	for _, entry in self._entries do
+		table.insert(items, entry.itemId)
+	end
+	return {
+		version = SAVE_VERSION, cash = self._cash, capacity = self._capacity, items = items,
+		owned = table.clone(self._owned), flags = table.clone(self._flags), tutorialStep = self._tutorialStep,
+	}
+end
+
+-- Remplit un état neuf. Les valeurs manquantes gardent leur défaut ; un objet supprimé du jeu est ignoré.
+function PlayerState.restore(self: PlayerState, data: any)
+	assert(type(data) == "table" and type(data.version) == "number", "sauvegarde illisible")
+	assert(data.version <= SAVE_VERSION, "sauvegarde plus récente que ce serveur")
+	self._cash = data.cash or self._cash
+	self._capacity = math.max(self._capacity, data.capacity or 0)
+	self._owned = table.clone(data.owned or {})
+	self._flags = table.clone(data.flags or {})
+	self._tutorialStep = data.tutorialStep or 1
+	for _, itemId in data.items or {} do
+		if self._items[itemId] then
+			table.insert(self._entries, { uid = self._nextUid, itemId = itemId })
+			self._nextUid += 1
+		end
+	end
 end
 
 -- Copie envoyée au client : modifier cette copie ne change pas l'état.

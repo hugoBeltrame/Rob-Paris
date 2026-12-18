@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Config.Interaction)
 local InteractionRules = require(script.Parent.Parent.Domain.InteractionRules)
+local PlayerService = require(script.Parent.PlayerService)
 local Notify = ReplicatedStorage.Remotes.Notify
 
 -- Renvoie un message à afficher au joueur, ou nil.
@@ -24,6 +25,10 @@ local function onTriggered(player: Player, marker: BasePart, handler: Handler)
 		return
 	end
 	lastUse[player] = now
+	if not PlayerService.isReady(player) then
+		Notify:FireClient(player, "Chargement de ta partie…")
+		return
+	end
 
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
