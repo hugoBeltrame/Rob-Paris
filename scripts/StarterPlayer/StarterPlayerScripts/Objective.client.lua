@@ -11,6 +11,7 @@ local Navigation = require(script.Parent:WaitForChild("Navigation"))
 local announce = require(script.Parent:WaitForChild("Announcer"))
 local InteractionConfig = require(ReplicatedStorage:WaitForChild("Config"):WaitForChild("Interaction"))
 local Remote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Objective") :: RemoteEvent
+local interactBinding = ReplicatedStorage:WaitForChild("Inputs"):WaitForChild("MinigameContext"):WaitForChild("Press"):WaitForChild("KeyboardBinding") :: InputBinding
 local player = Players.LocalPlayer
 
 local METERS_PER_STUD = 0.28
@@ -66,7 +67,7 @@ local function actionText(): string
 	elseif preferred == Enum.PreferredInput.Gamepad then
 		return `appuie sur {string.gsub(InteractionConfig.GamepadKey.Name, "^Button", "")}`
 	end
-	return `appuie sur {InteractionConfig.KeyboardKey.Name}`
+	return `appuie sur {UserInputService:GetStringForKeyCode(interactBinding.KeyCode)}`
 end
 
 local function nearestPasserby(origin: Vector3): Vector3?

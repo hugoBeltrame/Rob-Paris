@@ -22,6 +22,7 @@ type Fields = {
 	_jailSeconds: number,
 	_bank: number,
 	_xp: number,
+	_settings: { [string]: any },
 }
 export type PlayerState = typeof(setmetatable({} :: Fields, PlayerState))
 
@@ -43,6 +44,7 @@ function PlayerState.new(items: { [string]: Item }, options: { capacity: number,
 		_jailSeconds = 0,
 		_bank = 0,
 		_xp = 0,
+		_settings = {},
 	} :: Fields, PlayerState)
 end
 
@@ -243,6 +245,15 @@ function PlayerState.setFlag(self: PlayerState, flag: string)
 	self._flags[flag] = true
 end
 
+function PlayerState.getSettings(self: PlayerState): { [string]: any }
+	return self._settings
+end
+
+-- settings : déjà vérifiés par SettingsRules.
+function PlayerState.setSettings(self: PlayerState, settings: { [string]: any })
+	self._settings = settings
+end
+
 function PlayerState.getTutorialStep(self: PlayerState): number
 	return self._tutorialStep
 end
@@ -260,7 +271,7 @@ function PlayerState.export(self: PlayerState)
 	return {
 		version = SAVE_VERSION, cash = self._cash, capacity = self._capacity, items = items,
 		owned = table.clone(self._owned), flags = table.clone(self._flags), tutorialStep = self._tutorialStep,
-		jailSeconds = self._jailSeconds, bank = self._bank, xp = self._xp,
+		jailSeconds = self._jailSeconds, bank = self._bank, xp = self._xp, settings = self._settings,
 	}
 end
 
@@ -276,6 +287,7 @@ function PlayerState.restore(self: PlayerState, data: any)
 	self._jailSeconds = data.jailSeconds or 0
 	self._bank = data.bank or 0
 	self._xp = data.xp or 0
+	self._settings = data.settings or {}
 	for _, itemId in data.items or {} do
 		if self._items[itemId] then
 			table.insert(self._entries, { uid = self._nextUid, itemId = itemId })
@@ -292,7 +304,7 @@ function PlayerState.snapshot(self: PlayerState)
 	end
 	return {
 		cash = self._cash, capacity = self._capacity, used = self:getUsedSpace(), items = entries,
-		owned = table.clone(self._owned), xp = self._xp,
+		owned = table.clone(self._owned), xp = self._xp, settings = self._settings,
 	}
 end
 

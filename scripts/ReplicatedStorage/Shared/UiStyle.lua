@@ -14,6 +14,8 @@ local GAMEPAD_NAMES: { [Enum.KeyCode]: string } = {
 	[Enum.KeyCode.ButtonX] = "X",
 	[Enum.KeyCode.ButtonY] = "Y",
 	[Enum.KeyCode.ButtonB] = "B",
+	[Enum.KeyCode.DPadUp] = "croix haut",
+	[Enum.KeyCode.DPadDown] = "croix bas",
 }
 
 function UiStyle.box(object: GuiObject, color: Color3?)

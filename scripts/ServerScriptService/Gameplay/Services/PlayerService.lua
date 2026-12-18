@@ -13,6 +13,7 @@ local PlayerState = require(script.Parent.Parent.Domain.PlayerState)
 local SessionStore = require(script.Parent.Parent.Domain.SessionStore)
 local GameEvents = require(script.Parent.GameEvents)
 local LevelCurve = require(ReplicatedStorage.Shared.LevelCurve)
+local SettingsRules = require(ReplicatedStorage.Shared.SettingsRules)
 local Remotes = ReplicatedStorage.Remotes
 
 local STORE_NAME = if RunService:IsStudio() then "PlayerData_Studio" else "PlayerData"
@@ -20,6 +21,7 @@ local AUTOSAVE_SECONDS = 60
 -- Dans Studio, l'accès aux API peut être coupé : inutile d'insister.
 local LOAD_ATTEMPTS = if RunService:IsStudio() then 1 else 4
 local RETRY_SECONDS = 3
+local SETTINGS_COOLDOWN = 0.2
 
 local PlayerService = {}
 local states: { [Player]: PlayerState.PlayerState } = {}
@@ -125,6 +127,7 @@ function PlayerService.reset(player: Player)
 	assert(RunService:IsStudio(), "réservé à Studio")
 	if states[player] then
 		local state = PlayerState.new(Items, { capacity = Balance.SatchelCapacity, cash = Balance.StartingCash })
+		state:setSettings(states[player]:getSettings()) -- l'accessibilité ne se perd pas
 		states[player] = state
 		Remotes.StateChanged:FireClient(player, state:snapshot())
 		GameEvents.fire("PlayerReady", player)
@@ -260,6 +263,11 @@ function PlayerService.getCash(player: Player): number
 	return if state then state:getCash() else 0
 end
 
+function PlayerService.hasAssist(player: Player): boolean
+	local state = getState(player)
+	return state ~= nil and state:getSettings().assist == true
+end
+
 function PlayerService.getTutorialStep(player: Player): number?
 	local state = getState(player)
 	return if state then state:getTutorialStep() else nil
@@ -299,6 +307,20 @@ function PlayerService.start()
 		while next(savingUsers) do
 			task.wait()
 		end
+	end)
+	local lastSettings: { [Player]: number } = {}
+	Remotes.SaveSettings.OnServerEvent:Connect(function(player: Player, raw: unknown)
+		if os.clock() - (lastSettings[player] or -math.huge) < SETTINGS_COOLDOWN then
+			return
+		end
+		lastSettings[player] = os.clock()
+		apply(player, function(state)
+			state:setSettings(SettingsRules.clean(raw))
+			return true
+		end)
+	end)
+	Players.PlayerRemoving:Connect(function(player)
+		lastSettings[player] = nil
 	end)
 	Remotes.GetState.OnServerInvoke = function(player)
 		local state = getState(player)

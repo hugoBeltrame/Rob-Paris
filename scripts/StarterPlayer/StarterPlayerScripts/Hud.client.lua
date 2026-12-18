@@ -188,7 +188,8 @@ touchBinding.UIButton = satchelButton
 toggleAction.Pressed:Connect(function()
 	list.Visible = not list.Visible
 end)
-UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(render)
+UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(render);
+(toggleAction:WaitForChild("KeyboardBinding") :: InputBinding):GetPropertyChangedSignal("KeyCode"):Connect(render)
 
 gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 render()

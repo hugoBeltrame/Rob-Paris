@@ -19,7 +19,7 @@ local TICKS_PER_TURN = 72
 
 type Game = {
 	id: string, kind: string, label: string, speed: number,
-	zones: { TimingGame.Zone }, maxMisses: number, seconds: number,
+	zones: { TimingGame.Zone }, maxMisses: number, seconds: number, assist: boolean,
 }
 
 local gui = Instance.new("ScreenGui")
@@ -79,6 +79,7 @@ local startedAt = 0
 local index, misses = 1, 0
 local frozen: number? = nil -- position figée du curseur après un appui au cercle
 local cursor: GuiObject? = nil
+local cued = false -- avec l'aide, le bouton annonce le bon moment
 
 -- Un trait sur le cercle : le support tourne autour du centre.
 local function spoke(position: number, width: number, length: number, color: Color3): Frame
@@ -128,6 +129,7 @@ local function draw(game_: Game)
 	local goal = if #game_.zones > 1 then `Cran {math.min(index, #game_.zones)}/{#game_.zones} · ` else ""
 	local remaining = game_.maxMisses - misses
 	status.Text = if game_.maxMisses > 0 then `{goal}erreurs permises : {remaining}` else "Appuie dans la zone large"
+	cued = false
 	pressButton.Text = game_.label .. UiStyle.hint(pressAction)
 	cancelButton.Text = "Annuler" .. UiStyle.hint(cancelAction)
 end
@@ -145,6 +147,14 @@ RunService.RenderStepped:Connect(function()
 		return
 	end
 	local position = frozen or TimingGame.position(game_.kind, game_.speed, os.clock() - startedAt)
+	if game_.assist then
+		local zone = game_.zones[math.min(index, #game_.zones)]
+		local now = not frozen and TimingGame.isInside(zone, position)
+		if now ~= cued then
+			cued = now
+			pressButton.Text = (if now then "► Maintenant ! ◄" else game_.label) .. UiStyle.hint(pressAction)
+		end
+	end
 	if game_.kind == "circle" then
 		pointer.Rotation = position * 360
 	else

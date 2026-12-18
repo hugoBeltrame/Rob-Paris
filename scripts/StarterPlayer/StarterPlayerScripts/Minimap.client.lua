@@ -64,7 +64,8 @@ local function arrange()
 	roadLabel.Position, roadLabel.Size = UDim2.fromOffset(6, side + 26), UDim2.fromOffset(side, 15)
 	hintLabel.Text = UiStyle.hint(openAction)
 end
-UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(arrange)
+UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(arrange);
+(openAction:WaitForChild("KeyboardBinding") :: InputBinding):GetPropertyChangedSignal("KeyCode"):Connect(arrange)
 arrange()
 gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 

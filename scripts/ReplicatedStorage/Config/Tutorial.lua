@@ -27,7 +27,7 @@ local steps: { Step } = {
 	{ id = "buy", text = "Achète le kit de crochetage à la boutique.", target = "vendor", goal = "kit_owned" },
 	{
 		id = "open", text = "Va à la maison et crochète la porte.", target = "door", event = "DoorUnlocked", skippable = true,
-		tip = { title = "Kit de crochetage", detail = "Appuie quand le curseur passe dans la zone jaune." },
+		tip = { title = "Kit de crochetage", detail = "Appuie quand le curseur passe dans la zone large." },
 	},
 	{
 		id = "loot", text = "Fouille la maison et prends un objet.", target = "loot_container", event = "LootCollected", inBuilding = true,

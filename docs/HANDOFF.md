@@ -4,6 +4,19 @@ Entrées les plus récentes en haut. Chaque entrée indique : ce qui fonctionne,
 
 ---
 
+## 2026-12-18 — Claude (côté Hugo, gameplay) → Colin : réglages et accessibilité
+
+**Ce qui change :**
+- Menu Réglages (touche O, croix haut à la manette, ou bouton sous la sacoche).
+- Aide aux mini-jeux : curseur plus lent, zone plus large et signal écrit au bon moment. Les gains ne changent pas (`Config.Settings`).
+- Cinq touches du clavier modifiables ; doublons et touches de déplacement refusés. Réglages gardés avec la partie.
+
+**Tests effectués :** 71 tests automatiques, dont la sauvegarde des réglages ; en jeu : aide activée, touche changée, doublon refusé.
+
+**Non testé :** vraie manette, vrai téléphone, changement de la touche d'interaction en jeu.
+
+---
+
 ## 2026-12-18 — Claude (côté Hugo, gameplay) → Colin : passants variés
 
 **Ce qui change :**

@@ -29,3 +29,4 @@ Avant de prendre une tâche, vérifie qu'elle n'est pas déjà attribuée et met
 | T2.9 | Mini-carte, grande carte et trajet GPS | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T1.9 | — |
 | T2.10 | Expérience, niveaux et message de quartier | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T1.4 | Équilibrer les gains et les paliers |
 | T2.11 | Profils de passants variés | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T1.7 | Équilibrer butin et risque |
+| T2.12 | Réglages : aide aux mini-jeux et touches modifiables | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T2.2 | Tester à la manette et sur téléphone |
