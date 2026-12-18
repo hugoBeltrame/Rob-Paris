@@ -3,7 +3,7 @@
 return {
 	StartingCash = 0,
 	SatchelCapacity = 6,
-	LootContainerRefillSeconds = 10,
+	LootContainerRefillSeconds = 120,
 	TestCashAmount = 50,
 	PickpocketCooldownSeconds = 30, -- avant de pouvoir revoler le même passant
 	FleeSeconds = 6,

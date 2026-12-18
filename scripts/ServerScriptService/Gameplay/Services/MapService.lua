@@ -45,7 +45,11 @@ local function build()
 		table.insert(map.places, { kind = "metro", name = `Métro {marker:GetAttribute("DisplayName")}`, position = flat(marker.Position) })
 	end
 	for _, volume in tagged("District") do
-		table.insert(map.districts, { name = volume:GetAttribute("DisplayName"), position = flat(volume.Position), size = flat(volume.Size) })
+		table.insert(map.districts, {
+			name = volume:GetAttribute("DisplayName"), level = volume:GetAttribute("RecommendedLevel") or 1,
+			priority = volume:GetAttribute("Priority") or 0,
+			 position = flat(volume.Position), size = flat(volume.Size),
+		})
 	end
 	return map
 end

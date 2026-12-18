@@ -27,3 +27,4 @@ Avant de prendre une tâche, vérifie qu'elle n'est pas déjà attribuée et met
 | T2.7 | Banque et ATM | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T2.6 | Poser les ATM (Colin) |
 | T2.8 | Fraude et contrôles de police dans le métro | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T2.5, T2.6 | — |
 | T2.9 | Mini-carte, grande carte et trajet GPS | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T1.9 | — |
+| T2.10 | Expérience, niveaux et message de quartier | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T1.4 | Équilibrer les gains et les paliers |

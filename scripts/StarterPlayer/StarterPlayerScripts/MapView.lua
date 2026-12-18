@@ -18,7 +18,7 @@ local STYLES: { [string]: { letter: string, color: Color3 } } = {
 }
 
 export type Place = { kind: string, name: string, position: Vector2 }
-type District = { name: string, position: Vector2, size: Vector2 }
+export type District = { name: string, level: number, priority: number, position: Vector2, size: Vector2 }
 type Line = { a: Vector2, b: Vector2, width: number, frame: Frame }
 
 local MapView = {}
@@ -46,6 +46,19 @@ local function badge(name: string, text: string, color: Color3, zIndex: number, 
 	round.Parent = icon
 	icon.Parent = parent
 	return icon
+end
+
+-- Quartier à cette position ; le plus prioritaire si deux se chevauchent.
+function MapView.districtAt(p: Vector2): District?
+	local best: District? = nil
+	for _, district in MapView.data.districts do
+		local offset = p - district.position
+		if math.abs(offset.X) <= district.size.X / 2 and math.abs(offset.Y) <= district.size.Y / 2
+			and (not best or district.priority > best.priority) then
+			best = district
+		end
+	end
+	return best
 end
 
 function MapView.styleOf(kind: string): { letter: string, color: Color3 }

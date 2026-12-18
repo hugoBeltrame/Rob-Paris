@@ -63,7 +63,7 @@ local function use(player: Player, marker: BasePart): string?
 	door.locked = false
 	setOpen(door, true)
 	scheduleRelock(door)
-	GameEvents.fire("DoorUnlocked", player, { buildingId = marker:GetAttribute("BuildingId") })
+	GameEvents.fire("DoorUnlocked", player, { buildingId = marker:GetAttribute("BuildingId"), picked = not isInside })
 	return "Porte ouverte."
 end
 

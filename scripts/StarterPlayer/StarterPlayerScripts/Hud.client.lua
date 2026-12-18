@@ -7,12 +7,13 @@ local UserInputService = game:GetService("UserInputService")
 local Items = require(ReplicatedStorage:WaitForChild("Config"):WaitForChild("Items"))
 local Wanted = require(ReplicatedStorage:WaitForChild("Config"):WaitForChild("Wanted"))
 local UiStyle = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UiStyle"))
+local LevelCurve = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("LevelCurve"))
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local toggleAction = ReplicatedStorage:WaitForChild("Inputs"):WaitForChild("PlayContext"):WaitForChild("ToggleSatchel") :: InputAction
 
 local TOAST_SECONDS = 2.5
 
-type State = { cash: number, capacity: number, used: number, items: { { uid: number, itemId: string } } }
+type State = { cash: number, capacity: number, used: number, items: { { uid: number, itemId: string } }, xp: number }
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "Hud"
@@ -40,9 +41,24 @@ style(cashLabel)
 setText(cashLabel, 20)
 cashLabel.Parent = column
 
+local levelLabel = Instance.new("TextLabel")
+levelLabel.Name = "Level"
+levelLabel.LayoutOrder = 2
+levelLabel.Size = UDim2.new(1, 0, 0, 28)
+style(levelLabel)
+setText(levelLabel, 13)
+levelLabel.Parent = column
+local levelBar = Instance.new("Frame")
+levelBar.Name = "Bar"
+levelBar.AnchorPoint = Vector2.new(0, 1)
+levelBar.Position = UDim2.new(0, 8, 1, -3)
+levelBar.BackgroundColor3 = UiStyle.Accent
+levelBar.BorderSizePixel = 0
+levelBar.Parent = levelLabel
+
 local satchelButton = Instance.new("TextButton")
 satchelButton.Name = "Satchel"
-satchelButton.LayoutOrder = 2
+satchelButton.LayoutOrder = 3
 satchelButton.Size = UDim2.new(1, 0, 0, 44)
 satchelButton.AutoButtonColor = true
 style(satchelButton)
@@ -51,7 +67,7 @@ satchelButton.Parent = column
 
 local list = Instance.new("Frame")
 list.Name = "Contents"
-list.LayoutOrder = 3
+list.LayoutOrder = 4
 list.Size = UDim2.new(1, 0, 0, 0)
 list.AutomaticSize = Enum.AutomaticSize.Y
 list.Visible = false
@@ -119,10 +135,15 @@ end
 local function render()
 	if not state then
 		cashLabel.Text = "…"
+		levelLabel.Text = "…"
 		satchelButton.Text = "Sacoche"
 		return
 	end
 	cashLabel.Text = `{state.cash} €`
+	local level, gained, needed = LevelCurve.fromXp(state.xp)
+	levelLabel.Text = if needed > 0 then `Niveau {level} · {gained}/{needed} XP` else `Niveau {level} (maximum)`
+	local share = if needed > 0 then gained / needed else 1
+	levelBar.Size = UDim2.new(share, -16 * share, 0, 2)
 	satchelButton.Text = `Sacoche {state.used}/{state.capacity}{UiStyle.hint(toggleAction)}`
 	for _, child in list:GetChildren() do
 		if child:IsA("TextLabel") then

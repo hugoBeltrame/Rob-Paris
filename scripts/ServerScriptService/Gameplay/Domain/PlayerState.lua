@@ -21,6 +21,7 @@ type Fields = {
 	_tutorialStep: number,
 	_jailSeconds: number,
 	_bank: number,
+	_xp: number,
 }
 export type PlayerState = typeof(setmetatable({} :: Fields, PlayerState))
 
@@ -41,6 +42,7 @@ function PlayerState.new(items: { [string]: Item }, options: { capacity: number,
 		_tutorialStep = 1,
 		_jailSeconds = 0,
 		_bank = 0,
+		_xp = 0,
 	} :: Fields, PlayerState)
 end
 
@@ -107,6 +109,21 @@ function PlayerState.debit(self: PlayerState, amount: number, txId: string): (bo
 	end
 	self._applied[txId] = true
 	self._cash -= amount
+	return true, nil
+end
+
+function PlayerState.getXp(self: PlayerState): number
+	return self._xp
+end
+
+function PlayerState.addXp(self: PlayerState, amount: number, txId: string): (boolean, string?)
+	if not validAmount(amount) then
+		return false, "invalid_amount"
+	elseif self._applied[txId] then
+		return false, "duplicate"
+	end
+	self._applied[txId] = true
+	self._xp += amount
 	return true, nil
 end
 
@@ -231,7 +248,7 @@ function PlayerState.export(self: PlayerState)
 	return {
 		version = SAVE_VERSION, cash = self._cash, capacity = self._capacity, items = items,
 		owned = table.clone(self._owned), flags = table.clone(self._flags), tutorialStep = self._tutorialStep,
-		jailSeconds = self._jailSeconds, bank = self._bank,
+		jailSeconds = self._jailSeconds, bank = self._bank, xp = self._xp,
 	}
 end
 
@@ -246,6 +263,7 @@ function PlayerState.restore(self: PlayerState, data: any)
 	self._tutorialStep = data.tutorialStep or 1
 	self._jailSeconds = data.jailSeconds or 0
 	self._bank = data.bank or 0
+	self._xp = data.xp or 0
 	for _, itemId in data.items or {} do
 		if self._items[itemId] then
 			table.insert(self._entries, { uid = self._nextUid, itemId = itemId })
@@ -260,7 +278,10 @@ function PlayerState.snapshot(self: PlayerState)
 	for _, entry in self._entries do
 		table.insert(entries, { uid = entry.uid, itemId = entry.itemId })
 	end
-	return { cash = self._cash, capacity = self._capacity, used = self:getUsedSpace(), items = entries, owned = table.clone(self._owned) }
+	return {
+		cash = self._cash, capacity = self._capacity, used = self:getUsedSpace(), items = entries,
+		owned = table.clone(self._owned), xp = self._xp,
+	}
 end
 
 return PlayerState

@@ -12,6 +12,7 @@ local Items = require(ReplicatedStorage.Config.Items)
 local PlayerState = require(script.Parent.Parent.Domain.PlayerState)
 local SessionStore = require(script.Parent.Parent.Domain.SessionStore)
 local GameEvents = require(script.Parent.GameEvents)
+local LevelCurve = require(ReplicatedStorage.Shared.LevelCurve)
 local Remotes = ReplicatedStorage.Remotes
 
 local STORE_NAME = if RunService:IsStudio() then "PlayerData_Studio" else "PlayerData"
@@ -144,6 +145,17 @@ function PlayerService.credit(player: Player, amount: number, txId: string): (bo
 	return apply(player, function(state)
 		return state:credit(amount, txId)
 	end)
+end
+
+function PlayerService.addXp(player: Player, amount: number, txId: string): (boolean, string?)
+	return apply(player, function(state)
+		return state:addXp(amount, txId)
+	end)
+end
+
+function PlayerService.getLevel(player: Player): number
+	local state = getState(player)
+	return if state then (LevelCurve.fromXp(state:getXp())) else 1
 end
 
 function PlayerService.debit(player: Player, amount: number, txId: string): (boolean, string?)

@@ -68,24 +68,14 @@ UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(arrange)
 arrange()
 gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 
-local function districtAt(p: Vector2): string?
-	for _, district in MapView.data.districts do
-		local offset = p - district.position
-		if math.abs(offset.X) <= district.size.X / 2 and math.abs(offset.Y) <= district.size.Y / 2 then
-			return district.name
-		end
-	end
-	return nil
-end
-
 task.spawn(function()
 	while true do
 		local position = Navigation.getPosition()
 		if position then
-			local district = districtAt(position)
+			local district = MapView.districtAt(position)
 			local road, distance = RouteGraph.locate(MapView.graph, position)
 			gui.Enabled = district ~= nil or distance < HIDE_DISTANCE
-			districtLabel.Text = district or "Paris"
+			districtLabel.Text = if district then district.name else "Paris"
 			roadLabel.Text = road or ""
 		end
 		task.wait(0.5)

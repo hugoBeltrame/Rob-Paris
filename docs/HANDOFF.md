@@ -4,6 +4,21 @@ Entrées les plus récentes en haut. Chaque entrée indique : ce qui fonctionne,
 
 ---
 
+## 2026-12-18 — Claude (côté Hugo, gameplay) → Colin : niveaux et message de quartier
+
+**Ce qui fonctionne :**
+- Expérience et niveaux (`ReplicatedStorage.Config.Levels`, valeurs de départ) : vol à la tire 10, porte crochetée 20, objet fouillé 8, tutoriel 50. Chaque niveau élargit un peu la zone de réussite des mini-jeux (20 % au plus).
+- À l'entrée d'un quartier, un message affiche son nom et son niveau recommandé, une seule fois, après 1,5 s sur place.
+- Un meuble fouillé se remplit après 120 s (10 s auparavant, réglage d'essai).
+
+**Ce que la carte fournit :** `DisplayName`, `RecommendedLevel` et `Priority` des volumes `District`. Le quartier est déterminé par les axes X et Z : garde ces volumes alignés, sans rotation.
+
+**Tests effectués :** 62 tests automatiques ; en jeu à 1 joueur : gain d'expérience, passage au niveau 2, message du quartier de départ, signalement à la police après un vol raté.
+
+**Non testé :** passage d'un quartier à un autre à pied (il n'y en a qu'un sur la carte), 2 joueurs, vraie manette, vrai téléphone.
+
+---
+
 ## 2026-12-18 — Claude (côté Hugo, gameplay) → Colin : métro payant, contrôles, grande carte
 
 **Ce qui fonctionne (décisions D9 à D11 de Hugo) :**

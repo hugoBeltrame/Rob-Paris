@@ -6,6 +6,8 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local MinigameSession = require(script.Parent.Parent.Domain.MinigameSession)
+local PlayerService = require(script.Parent.PlayerService)
+local LevelCurve = require(ReplicatedStorage.Shared.LevelCurve)
 local Remote = ReplicatedStorage.Remotes.Minigame
 
 local MAX_LAG = 1.5 -- secondes de retard acceptées entre l'écran du joueur et le serveur
@@ -37,7 +39,8 @@ end
 -- Attend la fin du mini-jeu. Temps écoulé = perdu, sauf si la réussite est garantie.
 function MinigameService.play(player: Player, target: BasePart, difficulty: Difficulty, maxDistance: number, guaranteed: boolean): Outcome
 	assert(not running[player], "mini-jeu déjà actif")
-	local zones = MinigameSession.makeZones(difficulty.segments, difficulty.width, function()
+	local width = difficulty.width * LevelCurve.zoneScale(PlayerService.getLevel(player))
+	local zones = MinigameSession.makeZones(difficulty.segments, width, function()
 		return random:NextNumber()
 	end)
 	local game_: Running = {
