@@ -10,10 +10,12 @@ local Tutorial = require(ReplicatedStorage.Config.Tutorial)
 local TutorialObjective = require(script.Parent.Parent.Domain.TutorialObjective)
 local TutorialProgress = require(script.Parent.Parent.Domain.TutorialProgress)
 local GameEvents = require(script.Parent.GameEvents)
+local JailService = require(script.Parent.JailService)
 local PlayerService = require(script.Parent.PlayerService)
 local Objective = ReplicatedStorage.Remotes.Objective
 
 local KIT_ID = "lockpick_kit"
+local REFRESH_SECONDS = 2 -- le lieu le plus proche change après une prison, un métro ou une réapparition
 local Steps = Tutorial.Steps
 
 local TutorialService = {}
@@ -21,12 +23,16 @@ local kitPrice = 0
 local earnStep = Steps[1]
 local lastText: { [Player]: string } = {}
 local lastStep: { [Player]: number } = {}
+local lastPosition: { [Player]: Vector3? } = {}
 local pending: { [Player]: boolean } = {}
 
 -- Les passants bougent : le client choisit lui-même le plus proche.
 local function findTarget(player: Player, objective: TutorialObjective.Objective): Vector3?
 	local character = player.Character
-	local origin = if character then character:GetPivot().Position else Vector3.zero
+	if not character then
+		return nil -- la cible sera envoyée au prochain rafraîchissement
+	end
+	local origin = character:GetPivot().Position
 	local best: Vector3?, bestDistance = nil, math.huge
 	for _, marker in CollectionService:GetTagged("Interaction") do
 		if marker:GetAttribute("Type") == objective.target and marker:IsDescendantOf(Workspace)
@@ -55,14 +61,16 @@ local function sendSoon(player: Player)
 		local objective = TutorialObjective(Steps[index], earnStep, Tutorial, {
 			cash = PlayerService.getCash(player), kitPrice = kitPrice,
 			lootValue = PlayerService.getLootValue(player), satchelFull = PlayerService.isSatchelFull(player),
+			jailed = JailService.isJailed(player) or PlayerService.getJailSeconds(player) > 0,
 		})
 		local isNewStep = lastStep[player] ~= index
-		if not isNewStep and lastText[player] == objective.text then
+		local position = findTarget(player, objective)
+		if not isNewStep and lastText[player] == objective.text and lastPosition[player] == position then
 			return
 		end
-		lastStep[player], lastText[player] = index, objective.text
+		lastStep[player], lastText[player], lastPosition[player] = index, objective.text, position
 		Objective:FireClient(player, {
-			text = objective.text, target = objective.target, position = findTarget(player, objective),
+			text = objective.text, target = objective.target, position = position,
 			number = index, total = #Steps, tips = if isNewStep and Steps[index].tip then { Steps[index].tip } else nil,
 		})
 	end)
@@ -111,7 +119,14 @@ function TutorialService.start()
 		update(player, nil, data)
 	end)
 	Players.PlayerRemoving:Connect(function(player)
-		lastStep[player], lastText[player] = nil, nil
+		lastStep[player], lastText[player], lastPosition[player] = nil, nil, nil
+	end)
+	task.spawn(function()
+		while task.wait(REFRESH_SECONDS) do
+			for _, player in Players:GetPlayers() do
+				sendSoon(player)
+			end
+		end
 	end)
 end
 

@@ -41,6 +41,8 @@ return {
 	-- Objectifs de secours, quand le joueur a perdu son butin ou son argent.
 	EmptySatchel = "Ta sacoche est vide : vole d'abord un passant.",
 	SellForKit = "Va vendre ton butin pour payer le kit.",
+	FullSatchel = "Ta sacoche est pleine : vends ton butin avant de fouiller.",
+	Jailed = "Purge ta peine, puis choisis où sortir.",
 	EndText = "Tutoriel terminé ! La ville est à toi.",
 	EndTips = {
 		{ title = "Tutoriel terminé !", detail = "Vole, cambriole et achète une plus grande sacoche." },

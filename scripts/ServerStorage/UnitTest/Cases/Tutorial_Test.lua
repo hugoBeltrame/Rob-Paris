@@ -9,8 +9,8 @@ return function(t)
 		local index = Progress(Steps, indexOf(id), { cash = 0, kitPrice = 120, ownsKit = ownsKit == true }, event, inBuilding)
 		return if Steps[index] then Steps[index].id else "fin"
 	end
-	local function target(id, cash, lootValue, full)
-		return Objective(Steps[indexOf(id)], Steps[indexOf("earn")], Tutorial, { cash = cash, kitPrice = 120, lootValue = lootValue, satchelFull = full == true }).target
+	local function target(id, cash, lootValue, full, jailed)
+		return Objective(Steps[indexOf(id)], Steps[indexOf("earn")], Tutorial, { cash = cash, kitPrice = 120, lootValue = lootValue, satchelFull = full == true, jailed = jailed == true }).target
 	end
 
 	t.test("porte déjà ouverte par un autre joueur : fouiller suffit", function()
@@ -23,6 +23,15 @@ return function(t)
 		expect.equal(target("sell", 0, 20), "fence")
 		expect.equal(target("sell", 0, 0), "pickpocket")
 		expect.equal(target("resell", 50, 0), "pickpocket")
+	end)
+	t.test("sacoche pleine dans la maison : vendre d'abord", function()
+		expect.equal(target("loot", 0, 60, false), "loot_container")
+		expect.equal(target("loot", 0, 60, true), "fence")
+	end)
+	t.test("en prison : aucune flèche, quelle que soit l'étape", function()
+		for _, step in Steps do
+			expect.equal(target(step.id, 0, 0, false, true), "none")
+		end
 	end)
 	t.test("étape des gains : vendre dès que le butin suffit ou que la sacoche est pleine", function()
 		expect.equal(target("earn", 0, 0), "pickpocket")

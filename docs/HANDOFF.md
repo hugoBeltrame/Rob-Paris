@@ -4,6 +4,23 @@ Entrées les plus récentes en haut. Chaque entrée indique : ce qui fonctionne,
 
 ---
 
+## 2026-12-18 — Claude (côté Hugo, gameplay) : tutoriel après une arrestation ou une reconnexion
+
+**Ce qui change :**
+- La flèche vise de nouveau le lieu le plus proche toutes les 2 s. Avant, une arrestation pouvait la laisser pointée vers la zone de test, même après la sortie de prison.
+- En prison, l'objectif dit de purger la peine, sans flèche.
+- Sacoche pleine au moment de fouiller la maison : l'objectif envoie d'abord vendre.
+
+Aucun changement dans la carte.
+
+**Tests effectués :** 1 joueur, 79 tests unitaires sur 79. Chacune des 7 étapes : affichage normal, données renvoyées comme à l'arrivée, arrestation puis sortie à Barbès (peine raccourcie, étapes préparées par script). Mort pendant l'étape 5. Arrêt puis relance de Studio pendant une peine : étape, peine, argent et kit conservés.
+
+**Non testé :** 2 joueurs, tutoriel joué en entier à pied (l'impasse du receleur est encore bloquée).
+
+**Connu :** après une reconnexion en prison, le conseil de l'étape en cours s'affiche quand même.
+
+---
+
 ## 2026-12-18 — Claude (côté Hugo, gameplay) : jeter un objet à la manette
 
 **Ce qui change :** à la manette, ouvrir la sacoche (Y) sélectionne le premier bouton « Jeter ». La sélection passe à l'objet suivant après un rejet, et disparaît à la fermeture. Au clavier et au tactile, rien ne change. Aucun changement dans la carte.
