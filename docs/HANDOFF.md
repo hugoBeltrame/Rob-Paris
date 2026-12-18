@@ -4,6 +4,23 @@ Entrées les plus récentes en haut. Chaque entrée indique : ce qui fonctionne,
 
 ---
 
+## 2026-12-18 — Claude (côté Hugo, gameplay) → Colin : mini-carte et trajet
+
+**Ce qui fonctionne :** mini-carte dessinée à partir de tes `RoadNode` et `PedNode`, icônes R (receleur), B (boutique), € (distributeur), M (métro), nom du quartier et de la rue. Le trajet suit les rues, et la flèche d'objectif vise le prochain point du trajet. Rien n'a été modifié dans `Workspace.World`.
+
+**À savoir pour la carte :**
+- Un lien entre deux nœuds est tracé en ligne droite : ajoute un nœud à chaque virage, et vérifie qu'aucun lien ne traverse un bâtiment.
+- Un `PedNode` est relié tout seul à la rue la plus proche, à 80 studs au plus.
+- Dans `RoadName`, le texte entre parenthèses n'est pas affiché au joueur.
+
+**Tests effectués :** 59 tests automatiques ; en jeu à 1 joueur : trajet suivi à pied par le personnage de Barbès au receleur, carte masquée dans la cellule provisoire, traits coupés au bord du cadre.
+
+**Non testé :** affichage sur un vrai téléphone, vraie manette, 2 joueurs.
+
+**Pas encore fait :** grande carte avec choix d'une destination (à valider avec Hugo).
+
+---
+
 ## 2026-12-18 — Claude (côté Hugo, gameplay) → Colin : banque et distributeurs
 
 **Ce qui fonctionne :** un marqueur `Interaction` de `Type = "atm"` ouvre un menu de dépôt et de retrait. L'argent en banque n'est pas touché par une arrestation. Les achats se font uniquement en liquide (règle **provisoire**, à valider avec Hugo).

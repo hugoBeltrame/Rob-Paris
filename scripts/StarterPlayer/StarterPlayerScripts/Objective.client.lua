@@ -6,6 +6,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local UiStyle = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UiStyle"))
+local Navigation = require(script.Parent:WaitForChild("Navigation"))
 local Remote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Objective") :: RemoteEvent
 local player = Players.LocalPlayer
 
@@ -77,7 +78,15 @@ RunService.RenderStepped:Connect(function()
 	end
 	local character, camera = player.Character, Workspace.CurrentCamera
 	local origin = character and character:GetPivot().Position
-	local target = if not origin then nil elseif objective.target == "pickpocket" then nearestPasserby(origin) else objective.position
+	local target: Vector3?, distance = nil, 0
+	if origin and objective.target == "pickpocket" then
+		target = nearestPasserby(origin)
+		distance = if target then (target - origin).Magnitude else 0
+	elseif origin then
+		local point, remaining = Navigation.getNext()
+		target = if point then Vector3.new(point.X, origin.Y, point.Y) else nil
+		distance = remaining
+	end
 	local visible = target ~= nil and camera ~= nil
 	arrow.Visible, distanceLabel.Visible = visible, visible
 	label.Position = UDim2.fromOffset(if visible then 48 else 12, 4)
@@ -89,12 +98,13 @@ RunService.RenderStepped:Connect(function()
 			offset.X * right.X + offset.Z * right.Z,
 			offset.X * look.X + offset.Z * look.Z
 		))
-		distanceLabel.Text = `{math.round(offset.Magnitude * METERS_PER_STUD)} m`
+		distanceLabel.Text = `{math.round(distance * METERS_PER_STUD)} m`
 	end
 end)
 
 Remote.OnClientEvent:Connect(function(objective: Objective)
 	current = objective
+	Navigation.setTarget(if objective.target == "pickpocket" then nil else objective.position)
 	gui.Enabled = true
 	label.Text = if objective.number then `{objective.number}/{objective.total} · {objective.text}` else objective.text
 	if objective.finished then

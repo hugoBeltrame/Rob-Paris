@@ -26,3 +26,4 @@ Avant de prendre une tâche, vérifie qu'elle n'est pas déjà attribuée et met
 | T2.6 | Police, arrestation et prison provisoire | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T2.3 | Valider les pénalités ; prison de la Santé (Colin) |
 | T2.7 | Banque et ATM | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T2.6 | Valider « achats en liquide seulement » ; poser les ATM (Colin) |
 | T2.8 | Contrôles de police dans le métro | Claude (Hugo) | à faire | — | T2.5, T2.6 | — |
+| T2.9 | Mini-carte et trajet GPS | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T1.9 | Valider la grande carte avec choix de destination |
