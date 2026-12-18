@@ -13,12 +13,11 @@
 | C3 | Les intérieurs sont **dans le bâtiment même** (pas de zone à part ni de téléportation) |
 | C4 | **Tous les monuments** et **toutes les boutiques** sont ouverts, plus **quelques immeubles résidentiels** |
 | C5 | **Tous les monuments du plan** sont produits ; l'ordre est libre |
-| C6 | Le point d'apparition est déplacé de La Chapelle vers **Barbès** |
+| C6 | Spawn devant la station **Barbès-Rochechouart** ; le tutoriel se déroule **boulevard de la Chapelle** |
 
 ### Points encore ouverts
 
 - C2 : 5 minutes **en courant** ou **en marchant** ? Le calcul ci-dessous suppose la course (24 studs/s). Si c'est la marche (16 studs/s, vitesse Roblox par défaut), la carte devient 1,5 fois plus petite.
-- C6 : le tutoriel reste-t-il dans le quartier de La Chapelle (CLAUDE.md §5), avec seulement le spawn à Barbès ? Proposition : spawn devant la station Barbès-Rochechouart, tutoriel le long du boulevard de la Chapelle entre Barbès et La Chapelle (les deux stations sont à 900 m réels, 1 min en jeu).
 - Échelle 1 stud ≈ 0,28 m (brouillon INTERFACES.md de Hugo) : supposée acceptée, à confirmer.
 
 ## 2. Échelle et compression
@@ -142,5 +141,6 @@ Prochaine étape : vérifier chaque axe sur OpenStreetMap, puis dessiner le sch�
 ## 9. Outils
 
 - MCP Roblox Studio et MCP Blender : annoncés par Colin, **pas encore visibles par Claude** dans cette session. À brancher avant le blockout.
-- Place Team Create : **rob-paris**.
+- Place Team Create : **rob-paris** (titre affiché dans Studio : « Lieu de princesse_hugo : 12182026_1 », placeId 125506677599466). Confirmée par Colin.
+- MCP Roblox Studio : connecté sur le Mac de Colin. MCP Blender : pas encore installé.
 - Aucun travail audio.
