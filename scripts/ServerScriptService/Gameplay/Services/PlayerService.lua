@@ -157,6 +157,28 @@ function PlayerService.buy(player: Player, product: { id: string, price: number,
 	end)
 end
 
+function PlayerService.arrest(player: Player, cashShare: number, jailSeconds: number, txId: string): (boolean, string?, number?)
+	local lost: number?
+	local ok, reason = apply(player, function(state)
+		local done, why, amount = state:arrest(cashShare, jailSeconds, txId)
+		lost = amount
+		return done, why
+	end)
+	return ok, reason, lost
+end
+
+function PlayerService.getJailSeconds(player: Player): number
+	local state = getState(player)
+	return if state then state:getJailSeconds() else 0
+end
+
+function PlayerService.setJailSeconds(player: Player, seconds: number)
+	local state = getState(player)
+	if state then
+		state:setJailSeconds(seconds)
+	end
+end
+
 function PlayerService.canHold(player: Player, itemId: string): boolean
 	local state = getState(player)
 	return state ~= nil and state:canHold(itemId)

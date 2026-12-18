@@ -14,6 +14,8 @@ return {
 		fence = { action = "Vendre", object = "Receleur" },
 		vendor = { action = "Acheter", object = "Boutique" },
 		door = { action = "Crocheter", object = "Porte" },
+		metro_gate = { action = "Prendre", object = "Métro" },
+		prison_exit = { action = "Sortir", object = "Cellule" },
 		test_cash = { action = "Prendre", object = "Argent de test" },
 	} :: { [string]: { action: string, object: string } },
 }

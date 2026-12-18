@@ -19,6 +19,7 @@ type Fields = {
 	_owned: { [string]: boolean },
 	_flags: { [string]: boolean },
 	_tutorialStep: number,
+	_jailSeconds: number,
 }
 export type PlayerState = typeof(setmetatable({} :: Fields, PlayerState))
 
@@ -37,6 +38,7 @@ function PlayerState.new(items: { [string]: Item }, options: { capacity: number,
 		_owned = {},
 		_flags = {},
 		_tutorialStep = 1,
+		_jailSeconds = 0,
 	} :: Fields, PlayerState)
 end
 
@@ -150,6 +152,29 @@ function PlayerState.buy(self: PlayerState, product: { id: string, price: number
 	return true, nil
 end
 
+-- Arrestation : perd une part de l'argent liquide et tout le butin ; garde le matériel. Renvoie la somme perdue.
+function PlayerState.arrest(self: PlayerState, cashShare: number, jailSeconds: number, txId: string): (boolean, string?, number?)
+	if self._applied[txId] then
+		return false, "duplicate"
+	elseif self._jailSeconds > 0 then
+		return false, "already_jailed"
+	end
+	self._applied[txId] = true
+	local lost = math.floor(self._cash * math.clamp(cashShare, 0, 1))
+	self._cash -= lost
+	self._entries = {}
+	self._jailSeconds = jailSeconds
+	return true, nil, lost
+end
+
+function PlayerState.getJailSeconds(self: PlayerState): number
+	return self._jailSeconds
+end
+
+function PlayerState.setJailSeconds(self: PlayerState, seconds: number)
+	self._jailSeconds = math.max(0, seconds)
+end
+
 function PlayerState.owns(self: PlayerState, productId: string): boolean
 	return self._owned[productId] == true
 end
@@ -179,6 +204,7 @@ function PlayerState.export(self: PlayerState)
 	return {
 		version = SAVE_VERSION, cash = self._cash, capacity = self._capacity, items = items,
 		owned = table.clone(self._owned), flags = table.clone(self._flags), tutorialStep = self._tutorialStep,
+		jailSeconds = self._jailSeconds,
 	}
 end
 
@@ -191,6 +217,7 @@ function PlayerState.restore(self: PlayerState, data: any)
 	self._owned = table.clone(data.owned or {})
 	self._flags = table.clone(data.flags or {})
 	self._tutorialStep = data.tutorialStep or 1
+	self._jailSeconds = data.jailSeconds or 0
 	for _, itemId in data.items or {} do
 		if self._items[itemId] then
 			table.insert(self._entries, { uid = self._nextUid, itemId = itemId })

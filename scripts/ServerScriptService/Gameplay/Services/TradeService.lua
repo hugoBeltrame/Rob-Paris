@@ -1,5 +1,6 @@
 --!strict
--- Vente au receleur et achats en boutique. Le joueur doit rester près du vendeur.
+-- Vente au receleur, achats en boutique et menus simples (métro…).
+-- Le joueur doit rester près du marqueur.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -17,7 +18,12 @@ local MESSAGES: { [string]: string } = {
 	missing_item = "Cet objet n'est plus dans ta sacoche.",
 }
 
+export type Menu = { title: string, rows: { { text: string, button: string, argument: any } }, empty: string }
+type Build = (player: Player, marker: BasePart) -> Menu
+type Act = (player: Player, marker: BasePart, argument: unknown) -> (boolean, string)
+
 local TradeService = {}
+local menus: { [string]: { build: Build, act: Act } } = {}
 local current: { [Player]: BasePart } = {}
 
 local function readUids(value: unknown): { number }?
@@ -34,13 +40,21 @@ local function readUids(value: unknown): { number }?
 	return uids
 end
 
+function TradeService.isNear(player: Player, marker: BasePart): boolean
+	local character = player.Character
+	return character ~= nil and (character:GetPivot().Position - marker.Position).Magnitude <= MAX_DISTANCE
+end
+
 local function trade(player: Player, argument: unknown): (boolean, string)
 	local marker = current[player]
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	if not marker or not character or not humanoid or humanoid.Health <= 0
-		or (character:GetPivot().Position - marker.Position).Magnitude > MAX_DISTANCE then
-		return false, "Tu es trop loin du vendeur."
+	if not marker or not humanoid or humanoid.Health <= 0 or not TradeService.isNear(player, marker) then
+		return false, "Tu es trop loin."
+	end
+	local menu = menus[marker:GetAttribute("Type") :: string]
+	if menu then
+		return menu.act(player, marker, argument)
 	end
 	local txId = PlayerService.newTransactionId()
 	if marker:GetAttribute("Type") == "fence" then
@@ -65,8 +79,15 @@ end
 
 function TradeService.open(player: Player, marker: BasePart): string?
 	current[player] = marker
-	Remotes.OpenTrade:FireClient(player, marker:GetAttribute("Type"), marker.Position, MAX_DISTANCE)
+	local interactionType = marker:GetAttribute("Type") :: string
+	local menu = menus[interactionType]
+	Remotes.OpenTrade:FireClient(player, interactionType, marker.Position, MAX_DISTANCE, if menu then menu.build(player, marker) else nil)
 	return nil
+end
+
+function TradeService.registerMenu(interactionType: string, build: Build, act: Act)
+	assert(not menus[interactionType], `menu "{interactionType}" déjà enregistré`)
+	menus[interactionType] = { build = build, act = act }
 end
 
 function TradeService.start()

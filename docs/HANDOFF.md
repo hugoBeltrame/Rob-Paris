@@ -4,6 +4,26 @@ Entrées les plus récentes en haut. Chaque entrée indique : ce qui fonctionne,
 
 ---
 
+## 2026-12-18 — Claude (côté Hugo, gameplay) → Colin : métro, police et prison provisoire
+
+**Ce qui fonctionne :**
+- Métro : les portiques `metro_gate` ouvrent un menu des stations reliées par une ligne (`Lines`), puis amènent au `Spawn` indiqué par `ArrivalSpawnId`. Gratuit, refusé à partir du niveau de recherche Moyen.
+- Police : 2 patrouilles sur tes `PedNode`, réponse à un signalement, poursuite, recherche, retour. Renforts à partir du niveau Élevé, jamais à moins de 120 studs d'un joueur.
+- Arrestation : 30 % de l'argent liquide perdu, butin saisi, matériel gardé, 30 s de détention, puis choix de la sortie. Toutes ces valeurs sont **provisoires** (`ReplicatedStorage.Config.Police`), à valider avec Hugo.
+
+**Ce que la carte peut ajouter (facultatif, pris en compte sans changer le code) :**
+- `PoliceNode` (`Id`, `Links`) : les patrouilles les utilisent à la place des `PedNode`.
+- Un `Spawn` de `Type = "prison_cell"` à la prison de la Santé : il remplace la pièce provisoire créée au lancement.
+- Un `Spawn` de `Type = "prison_release"` : il s'ajoute aux sorties proposées. `DisplayName` donne le nom affiché.
+
+**Tests effectués :** 52 tests automatiques ; en jeu à 1 joueur : trajet et double demande, poursuite et arrestation, reconnexion et mort pendant la détention, sortie, police semée en quittant les lieux par téléportation, renfort qui arrive puis repart.
+
+**Non testé :** 2 joueurs, vraie manette, vrai téléphone, fuite à pied, poursuite à l'intérieur d'un bâtiment.
+
+**Pas encore fait :** contrôles de police dans le métro, banque et ATM, mini-carte.
+
+---
+
 ## 2026-12-18 — Claude (côté Hugo, gameplay) → Colin : le jeu tourne sur ta carte
 
 **Ce qui fonctionne :** départ à Barbès, passants sur tes nœuds, receleur dans l'impasse, quincaillerie, porte de `bld_lch_house_01`, armoire, deux `LootSpawn`, habitant. Tes 31 marqueurs sont acceptés, sans erreur. Rien n'a été modifié dans `Workspace.World`.

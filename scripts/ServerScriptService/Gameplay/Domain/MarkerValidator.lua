@@ -12,10 +12,11 @@ local REQUIRED: { [string]: { string } } = {
 	PedNode = { "Id", "Links" },
 	NpcSpawn = { "Id", "Profile" },
 	ResidentZone = { "Id", "Profile" },
+	MetroStation = { "Id", "DisplayName", "Lines", "ArrivalSpawnId" },
 	LootSpawn = { "Id", "BuildingId", "LootTable" },
 }
 -- Attribut de référence -> tag attendu.
-local REFERENCES = { DistrictId = "District", BuildingId = "Building", InteractionId = "Interaction", NodeId = "PedNode" }
+local REFERENCES = { DistrictId = "District", BuildingId = "Building", InteractionId = "Interaction", NodeId = "PedNode", StationId = "MetroStation", ArrivalSpawnId = "Spawn" }
 
 local MarkerValidator = {}
 

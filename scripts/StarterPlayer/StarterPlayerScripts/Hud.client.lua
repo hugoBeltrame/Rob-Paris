@@ -78,12 +78,16 @@ wantedLabel.Parent = column
 
 local function renderWanted()
 	local level = (Players.LocalPlayer:GetAttribute("Wanted") :: number?) or 0
-	wantedLabel.Visible = level > 0
-	if level > 0 then
+	local jail = (Players.LocalPlayer:GetAttribute("Jail") :: number?) or 0
+	wantedLabel.Visible = level > 0 or jail > 0
+	if jail > 0 then
+		wantedLabel.Text = `Détention : {jail} s`
+	elseif level > 0 then
 		wantedLabel.Text = `Recherche : {Wanted.Names[level]} {string.rep("●", level)}{string.rep("○", #Wanted.Names - level)}`
 	end
 end
 Players.LocalPlayer:GetAttributeChangedSignal("Wanted"):Connect(renderWanted)
+Players.LocalPlayer:GetAttributeChangedSignal("Jail"):Connect(renderWanted)
 renderWanted()
 
 local toast = Instance.new("TextLabel")

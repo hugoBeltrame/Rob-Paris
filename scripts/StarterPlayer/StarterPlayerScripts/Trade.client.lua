@@ -1,5 +1,5 @@
 --!strict
--- Fenêtre du receleur et de la boutique. Le serveur valide chaque vente et achat.
+-- Fenêtre du receleur, de la boutique et des menus simples. Le serveur valide chaque action.
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -15,6 +15,8 @@ local closeAction = context:WaitForChild("Close") :: InputAction
 local player = Players.LocalPlayer
 
 type State = { cash: number, items: { { uid: number, itemId: string } }, owned: { [string]: boolean } }
+
+type Menu = { title: string, rows: { { text: string, button: string, argument: any } }, empty: string }
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "Trade"
@@ -79,6 +81,7 @@ closeButton.Parent = panel;
 
 local kind: string? = nil
 local state: State? = nil
+local menu: Menu? = nil
 local busy = false
 local openId = 0
 local render: () -> ()
@@ -149,7 +152,15 @@ function render()
 	if not state then
 		return
 	end
-	if kind == "fence" then
+	if menu then
+		title.Text = menu.title
+		for order, row in menu.rows do
+			addRow(order, row.text, row.button, row.argument)
+		end
+		if #menu.rows == 0 then
+			addRow(1, menu.empty, nil, nil)
+		end
+	elseif kind == "fence" then
 		title.Text = "Receleur"
 		local uids, total = {}, 0
 		for order, entry in state.items do
@@ -185,10 +196,11 @@ Remotes:WaitForChild("StateChanged").OnClientEvent:Connect(function(newState: St
 	state = newState
 end)
 
-Remotes:WaitForChild("OpenTrade").OnClientEvent:Connect(function(newKind: string, position: Vector3, maxDistance: number)
+Remotes:WaitForChild("OpenTrade").OnClientEvent:Connect(function(newKind: string, position: Vector3, maxDistance: number, newMenu: Menu?)
 	openId += 1
 	local thisOpen = openId
 	kind = newKind
+	menu = newMenu
 	message.Text = ""
 	state = Remotes.GetState:InvokeServer()
 	render()

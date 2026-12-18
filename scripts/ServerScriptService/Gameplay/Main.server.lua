@@ -14,6 +14,9 @@ local DoorService = require(script.Parent.Services.DoorService)
 local MinigameService = require(script.Parent.Services.MinigameService)
 local NpcService = require(script.Parent.Services.NpcService)
 local TradeService = require(script.Parent.Services.TradeService)
+local JailService = require(script.Parent.Services.JailService)
+local PoliceService = require(script.Parent.Services.PoliceService)
+local MetroService = require(script.Parent.Services.MetroService)
 local SpawnService = require(script.Parent.Services.SpawnService)
 local TutorialService = require(script.Parent.Services.TutorialService)
 local ResidentService = require(script.Parent.Services.ResidentService)
@@ -27,6 +30,8 @@ LootService.start()
 InteractionService.registerHandler("fence", TradeService.open)
 InteractionService.registerHandler("vendor", TradeService.open)
 DoorService.start()
+MetroService.start()
+JailService.start()
 
 -- Argent gratuit : uniquement dans Studio, jamais sur un vrai serveur.
 if RunService:IsStudio() then
@@ -57,6 +62,7 @@ for _, marker in CollectionService:GetTagged("Interaction") do
 end
 NpcService.start()
 WantedService.start()
+PoliceService.start()
 ResidentService.start()
 TutorialService.start()
 PlayerService.start() -- en dernier : tout doit être prêt quand une partie se charge

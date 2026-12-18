@@ -38,9 +38,9 @@ Workspace
 |---|---|---|---|
 | `District` (sur un volume dans `Bounds/`) | `Id`, `DisplayName`, `RecommendedLevel` | `Priority` (chevauchements) | Message de quartier, difficulté |
 | `Building` (sur le Model) | `Id`, `Type` (`house_modest`, `house_rich`, `shop`, `convenience_store`, …), `DistrictId` | `InteriorId` | Cambriolage, entrée et sortie |
-| `Interaction` | `Id`, `Type` (`door`, `window`, `vendor`, `fence`, `atm`, `loot_container`, `metro_gate`), `BuildingId` ou `DistrictId` | `LockTier`, `LootTable` (conteneurs), `ActionText`, `ObjectText`, `IgnoreLineOfSight` | Point où apparaît l'invite « E » |
+| `Interaction` | `Id`, `Type` (`door`, `window`, `vendor`, `fence`, `atm`, `loot_container`, `metro_gate`), `BuildingId` ou `DistrictId` | `LockTier`, `LootTable` (conteneurs), `StationId` (obligatoire pour `metro_gate`), `ActionText`, `ObjectText`, `IgnoreLineOfSight` | Point où apparaît l'invite « E » |
 | `Door` (sur le Model de porte) | `Id`, `InteractionId` | `HingeSide` (`Left` par défaut, ou `Right`) | Le gameplay anime l'état de la porte (verrouillée, ouverte, fermée) ; Colin fournit un `PrimaryPart` et une charnière |
-| `Spawn` | `Id`, `Type` (`initial`, `prison_release`, `respawn`, `interior_exit`) | `DistrictId` | Apparition, sortie de prison, reprise |
+| `Spawn` | `Id`, `Type` (`initial`, `prison_cell`, `prison_release`, `respawn`, `interior_exit`) | `DistrictId`, `DisplayName` (nom affiché) | Apparition, sortie de prison, reprise |
 | `LootSpawn` | `Id`, `BuildingId`, `LootTable` | `Size` | Objets à voler dans un intérieur ; le jeu pose une forme provisoire sur la surface sous le marqueur |
 | `NpcSpawn` | `Id`, `Profile` | `NodeId` (un `PedNode`, obligatoire pour un passant) | Passants (`passerby_modest`, `passerby_wealthy`) et vendeurs immobiles (`fence`, `vendor_tools`) |
 | `ResidentZone` | `Id`, `Profile` | `BuildingId` | Zone où se promène un habitant ; tout joueur dedans est un intrus. Base de la zone au niveau du sol. Profil : `resident_modest` |
@@ -77,3 +77,5 @@ Utilisé dans `Workspace.TestScene`, à valider par Colin comme le reste :
 - **Conteneur sans `LootTable` :** butin par défaut (`default_container`).
 - **Passants automatiques :** un réseau de `PedNode` sans `NpcSpawn` de passant en reçoit un tous les 2 nœuds.
 - **Départ :** les joueurs apparaissent sur le `Spawn` de type `initial`. Pour démarrer dans la scène de test, mettre l'attribut `StartHere` à `true` sur `Workspace.TestScene`.
+- **Police :** patrouille sur les `PoliceNode`, ou sur les `PedNode` de `Workspace.World` s'il n'y en a pas.
+- **Prison :** les détenus vont sur le `Spawn` de type `prison_cell`, ou dans une pièce provisoire s'il n'existe pas.

@@ -1,6 +1,5 @@
 --!strict
 -- Niveau de recherche de chaque joueur, publié dans l'attribut Wanted du joueur.
--- La police s'en servira ; pour l'instant il est seulement affiché.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -10,6 +9,26 @@ local GameEvents = require(script.Parent.GameEvents)
 
 local WantedService = {}
 local levels: { [Player]: WantedLevel.WantedLevel } = {}
+
+function WantedService.getLevel(player: Player): number
+	local level = levels[player]
+	return if level then level.level else 0
+end
+
+function WantedService.refresh(player: Player)
+	local level = levels[player]
+	if level then
+		level:refresh(os.clock())
+	end
+end
+
+function WantedService.clear(player: Player)
+	local level = levels[player]
+	if level then
+		level:clear()
+		player:SetAttribute("Wanted", 0)
+	end
+end
 
 function WantedService.start()
 	GameEvents.on("CrimeReported", function(player, data)

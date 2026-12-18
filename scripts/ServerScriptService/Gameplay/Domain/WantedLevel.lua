@@ -17,6 +17,15 @@ function WantedLevel.report(self: WantedLevel, severity: number, now: number)
 	self._lastChange = now
 end
 
+-- La police voit le joueur : le niveau ne baisse pas.
+function WantedLevel.refresh(self: WantedLevel, now: number)
+	self._lastChange = now
+end
+
+function WantedLevel.clear(self: WantedLevel)
+	self.level = 0
+end
+
 function WantedLevel.update(self: WantedLevel, now: number)
 	if self.level > 0 and now - self._lastChange >= self._decay then
 		self.level -= 1
