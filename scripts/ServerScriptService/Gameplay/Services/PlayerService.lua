@@ -141,6 +141,23 @@ function PlayerService.debit(player: Player, amount: number, txId: string): (boo
 	end)
 end
 
+function PlayerService.deposit(player: Player, amount: number, txId: string): (boolean, string?)
+	return apply(player, function(state)
+		return state:deposit(amount, txId)
+	end)
+end
+
+function PlayerService.withdraw(player: Player, amount: number, txId: string): (boolean, string?)
+	return apply(player, function(state)
+		return state:withdraw(amount, txId)
+	end)
+end
+
+function PlayerService.getBank(player: Player): number
+	local state = getState(player)
+	return if state then state:getBank() else 0
+end
+
 function PlayerService.sell(player: Player, uids: { number }, txId: string): (boolean, string?, number?)
 	local total: number?
 	local ok, reason = apply(player, function(state)

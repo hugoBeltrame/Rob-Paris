@@ -20,6 +20,7 @@ type Fields = {
 	_flags: { [string]: boolean },
 	_tutorialStep: number,
 	_jailSeconds: number,
+	_bank: number,
 }
 export type PlayerState = typeof(setmetatable({} :: Fields, PlayerState))
 
@@ -39,6 +40,7 @@ function PlayerState.new(items: { [string]: Item }, options: { capacity: number,
 		_flags = {},
 		_tutorialStep = 1,
 		_jailSeconds = 0,
+		_bank = 0,
 	} :: Fields, PlayerState)
 end
 
@@ -108,6 +110,31 @@ function PlayerState.debit(self: PlayerState, amount: number, txId: string): (bo
 	return true, nil
 end
 
+function PlayerState.getBank(self: PlayerState): number
+	return self._bank
+end
+
+-- Liquide vers banque, en une seule opération.
+function PlayerState.deposit(self: PlayerState, amount: number, txId: string): (boolean, string?)
+	local ok, reason = self:debit(amount, txId)
+	if ok then
+		self._bank += amount
+	end
+	return ok, reason
+end
+
+-- Banque vers liquide, en une seule opération.
+function PlayerState.withdraw(self: PlayerState, amount: number, txId: string): (boolean, string?)
+	if validAmount(amount) and amount > self._bank then
+		return false, "insufficient_bank"
+	end
+	local ok, reason = self:credit(amount, txId)
+	if ok then
+		self._bank -= amount
+	end
+	return ok, reason
+end
+
 -- Vend exactement les objets demandés, ou aucun. Renvoie le montant reçu.
 function PlayerState.sell(self: PlayerState, uids: { number }, txId: string): (boolean, string?, number?)
 	local wanted: { [number]: boolean } = {}
@@ -152,7 +179,7 @@ function PlayerState.buy(self: PlayerState, product: { id: string, price: number
 	return true, nil
 end
 
--- Arrestation : perd une part de l'argent liquide et tout le butin ; garde le matériel. Renvoie la somme perdue.
+-- Arrestation : perd une part de l'argent liquide et tout le butin ; garde le matériel et la banque. Renvoie la somme perdue.
 function PlayerState.arrest(self: PlayerState, cashShare: number, jailSeconds: number, txId: string): (boolean, string?, number?)
 	if self._applied[txId] then
 		return false, "duplicate"
@@ -204,7 +231,7 @@ function PlayerState.export(self: PlayerState)
 	return {
 		version = SAVE_VERSION, cash = self._cash, capacity = self._capacity, items = items,
 		owned = table.clone(self._owned), flags = table.clone(self._flags), tutorialStep = self._tutorialStep,
-		jailSeconds = self._jailSeconds,
+		jailSeconds = self._jailSeconds, bank = self._bank,
 	}
 end
 
@@ -218,6 +245,7 @@ function PlayerState.restore(self: PlayerState, data: any)
 	self._flags = table.clone(data.flags or {})
 	self._tutorialStep = data.tutorialStep or 1
 	self._jailSeconds = data.jailSeconds or 0
+	self._bank = data.bank or 0
 	for _, itemId in data.items or {} do
 		if self._items[itemId] then
 			table.insert(self._entries, { uid = self._nextUid, itemId = itemId })

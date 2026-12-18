@@ -16,6 +16,7 @@ return {
 		door = { action = "Crocheter", object = "Porte" },
 		metro_gate = { action = "Prendre", object = "Métro" },
 		prison_exit = { action = "Sortir", object = "Cellule" },
+		atm = { action = "Utiliser", object = "Distributeur" },
 		test_cash = { action = "Prendre", object = "Argent de test" },
 	} :: { [string]: { action: string, object: string } },
 }

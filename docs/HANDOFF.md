@@ -4,6 +4,18 @@ Entrées les plus récentes en haut. Chaque entrée indique : ce qui fonctionne,
 
 ---
 
+## 2026-12-18 — Claude (côté Hugo, gameplay) → Colin : banque et distributeurs
+
+**Ce qui fonctionne :** un marqueur `Interaction` de `Type = "atm"` ouvre un menu de dépôt et de retrait. L'argent en banque n'est pas touché par une arrestation. Les achats se font uniquement en liquide (règle **provisoire**, à valider avec Hugo).
+
+**Ce que la carte doit ajouter :** aucun `atm` n'est posé dans `Workspace.World` pour l'instant ; le seul distributeur est dans `Workspace.TestScene`. Il suffit de poser le marqueur à hauteur de main devant l'appareil, sans changer le code.
+
+**Tests effectués :** 55 tests automatiques ; en jeu à 1 joueur, dans la scène de test : montants refusés, double dépôt simultané appliqué une seule fois, retrait en cliquant sur le bouton, fermeture en s'éloignant.
+
+**Non testé :** 2 joueurs, vraie manette, vrai téléphone, distributeur sur ta carte.
+
+---
+
 ## 2026-12-18 — Claude (côté Hugo, gameplay) → Colin : métro, police et prison provisoire
 
 **Ce qui fonctionne :**

@@ -20,7 +20,8 @@ local MESSAGES: { [string]: string } = {
 
 export type Menu = { title: string, rows: { { text: string, button: string, argument: any } }, empty: string }
 type Build = (player: Player, marker: BasePart) -> Menu
-type Act = (player: Player, marker: BasePart, argument: unknown) -> (boolean, string)
+-- Peut renvoyer un menu à jour, affiché à la place de l'ancien.
+type Act = (player: Player, marker: BasePart, argument: unknown) -> (boolean, string, Menu?)
 
 local TradeService = {}
 local menus: { [string]: { build: Build, act: Act } } = {}
@@ -45,7 +46,7 @@ function TradeService.isNear(player: Player, marker: BasePart): boolean
 	return character ~= nil and (character:GetPivot().Position - marker.Position).Magnitude <= MAX_DISTANCE
 end
 
-local function trade(player: Player, argument: unknown): (boolean, string)
+local function trade(player: Player, argument: unknown): (boolean, string, Menu?)
 	local marker = current[player]
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")

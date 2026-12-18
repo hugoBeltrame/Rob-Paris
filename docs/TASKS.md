@@ -24,5 +24,5 @@ Avant de prendre une tâche, vérifie qu'elle n'est pas déjà attribuée et met
 | T2.4 | Gameplay branché sur la carte Barbès / La Chapelle | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T1.9 | Corriger `kitchen` dans `bld_lch_house_01` (Colin) |
 | T2.5 | Portiques de métro (`metro_gate`) | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T1.9 | Valider le prix et les conditions |
 | T2.6 | Police, arrestation et prison provisoire | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T2.3 | Valider les pénalités ; prison de la Santé (Colin) |
-| T2.7 | Banque et ATM | Claude (Hugo) | à faire | — | T2.6 | — |
+| T2.7 | Banque et ATM | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T2.6 | Valider « achats en liquide seulement » ; poser les ATM (Colin) |
 | T2.8 | Contrôles de police dans le métro | Claude (Hugo) | à faire | — | T2.5, T2.6 | — |

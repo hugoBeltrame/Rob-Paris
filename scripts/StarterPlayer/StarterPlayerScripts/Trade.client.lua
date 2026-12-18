@@ -98,11 +98,15 @@ local function request(argument: any)
 		return
 	end
 	busy = true
-	local ok, success, text = pcall(function()
+	local requestId = openId
+	local ok, success, text, newMenu = pcall(function()
 		return Remotes.Trade:InvokeServer(argument)
 	end)
 	busy = false
 	message.Text = if ok then text else "Le serveur n'a pas répondu."
+	if ok and newMenu and requestId == openId then
+		menu = newMenu
+	end
 	if ok and success then
 		state = Remotes.GetState:InvokeServer()
 	end
