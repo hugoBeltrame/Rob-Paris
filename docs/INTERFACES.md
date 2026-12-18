@@ -38,11 +38,12 @@ Workspace
 |---|---|---|---|
 | `District` (sur un volume dans `Bounds/`) | `Id`, `DisplayName`, `RecommendedLevel` | `Priority` (chevauchements) | Message de quartier, difficulté |
 | `Building` (sur le Model) | `Id`, `Type` (`house_modest`, `house_rich`, `shop`, `convenience_store`, …), `DistrictId` | `InteriorId` | Cambriolage, entrée et sortie |
-| `Interaction` | `Id`, `Type` (`door`, `window`, `vendor`, `fence`, `atm`, `loot_container`, `metro_gate`), `BuildingId` ou `DistrictId` | `LockTier`, `Conditions` | Point où apparaît l'invite « E » |
-| `Door` (sur le Model de porte) | `Id`, `InteractionId` | `HingeSide` | Le gameplay anime l'état de la porte (verrouillée, ouverte, fermée) ; Colin fournit un `PrimaryPart` et une charnière |
+| `Interaction` | `Id`, `Type` (`door`, `window`, `vendor`, `fence`, `atm`, `loot_container`, `metro_gate`), `BuildingId` ou `DistrictId` | `LockTier`, `LootTable` (conteneurs), `ActionText`, `ObjectText`, `IgnoreLineOfSight` | Point où apparaît l'invite « E » |
+| `Door` (sur le Model de porte) | `Id`, `InteractionId` | `HingeSide` (`Left` par défaut, ou `Right`) | Le gameplay anime l'état de la porte (verrouillée, ouverte, fermée) ; Colin fournit un `PrimaryPart` et une charnière |
 | `Spawn` | `Id`, `Type` (`initial`, `prison_release`, `respawn`, `interior_exit`) | `DistrictId` | Apparition, sortie de prison, reprise |
 | `LootSpawn` | `Id`, `BuildingId`, `LootTable` | `Size` | Objets à voler dans un intérieur |
-| `NpcSpawn` / `ResidentZone` | `Id`, `Profile` | `BuildingId` | Passants, habitants |
+| `NpcSpawn` | `Id`, `Profile`, `NodeId` (un `PedNode`) | — | Passants |
+| `ResidentZone` | `Id`, `Profile` | `BuildingId` | Habitants (pas encore utilisé) |
 | `PedNode`, `PoliceNode` | `Id`, `Links` (liste d'Id séparés par des virgules) | — | Graphe de navigation des IA |
 | `VehicleNode` | `Id`, `Links`, `SpeedLimit` | — | Circulation |
 | `RoadNode` | `Id`, `Links`, `RoadName` | — | GPS et mini-carte |
@@ -64,3 +65,12 @@ Chaque événement porte un identifiant de transaction unique, pour qu'aucune r�
 2. Préfères-tu les attributs Roblox (proposé) ou des données séparées (table Luau qui pointe vers des positions) ?
 3. Les intérieurs : sont-ils dans le même Workspace (sous le bâtiment) ou dans une zone à part, avec une téléportation à l'entrée ?
 4. Un dossier par quartier dans Team Create te convient-il pour éviter les conflits ?
+
+## 7. Précisions issues du prototype (2026-12-18)
+
+Utilisé dans `Workspace.TestScene`, à valider par Colin comme le reste :
+
+- **Porte :** le marqueur est devant la porte, côté extérieur, et son LookVector pointe vers l'intérieur. Depuis l'intérieur, on peut toujours sortir. Mettre `IgnoreLineOfSight = true`, sinon l'invite est cachée par la porte une fois à l'intérieur.
+- **Vendeurs (`fence`, `vendor`) :** le marqueur est posé au sol, là où se tient le joueur. Le PNJ apparaît 3 studs devant et regarde le joueur.
+- **Conteneurs :** le marqueur est devant le meuble, pas dedans.
+- Tags vérifiés au démarrage : `District`, `Building`, `Interaction`, `Door`, `Spawn`, `LootSpawn`, `PedNode`, `NpcSpawn`. Les erreurs s'affichent dans la sortie avec le préfixe `[Carte]`.

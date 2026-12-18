@@ -1,0 +1,155 @@
+--!strict
+-- Affiche l'argent, la sacoche et les messages. N'affiche que ce que le serveur envoie.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+
+local Items = require(ReplicatedStorage:WaitForChild("Config"):WaitForChild("Items"))
+local UiStyle = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UiStyle"))
+local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+local toggleAction = ReplicatedStorage:WaitForChild("Inputs"):WaitForChild("PlayContext"):WaitForChild("ToggleSatchel") :: InputAction
+
+local TOAST_SECONDS = 2.5
+
+type State = { cash: number, capacity: number, used: number, items: { { uid: number, itemId: string } } }
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "Hud"
+gui.ResetOnSpawn = false
+
+local style, setText = UiStyle.box, UiStyle.text
+
+local column = Instance.new("Frame")
+column.Name = "Column"
+column.BackgroundTransparency = 1
+column.Position = UDim2.new(0, 12, 0, 12)
+column.Size = UDim2.fromOffset(200, 0)
+column.AutomaticSize = Enum.AutomaticSize.Y
+column.Parent = gui
+local columnLayout = Instance.new("UIListLayout")
+columnLayout.Padding = UDim.new(0, 6)
+columnLayout.SortOrder = Enum.SortOrder.LayoutOrder
+columnLayout.Parent = column
+
+local cashLabel = Instance.new("TextLabel")
+cashLabel.Name = "Cash"
+cashLabel.LayoutOrder = 1
+cashLabel.Size = UDim2.new(1, 0, 0, 36)
+style(cashLabel)
+setText(cashLabel, 20)
+cashLabel.Parent = column
+
+local satchelButton = Instance.new("TextButton")
+satchelButton.Name = "Satchel"
+satchelButton.LayoutOrder = 2
+satchelButton.Size = UDim2.new(1, 0, 0, 44)
+satchelButton.AutoButtonColor = true
+style(satchelButton)
+setText(satchelButton, 16)
+satchelButton.Parent = column
+
+local list = Instance.new("Frame")
+list.Name = "Contents"
+list.LayoutOrder = 3
+list.Size = UDim2.new(1, 0, 0, 0)
+list.AutomaticSize = Enum.AutomaticSize.Y
+list.Visible = false
+style(list)
+list.Parent = column
+local listLayout = Instance.new("UIListLayout")
+listLayout.SortOrder = Enum.SortOrder.LayoutOrder
+listLayout.Parent = list
+local padding = Instance.new("UIPadding")
+padding.PaddingLeft = UDim.new(0, 8)
+padding.PaddingRight = UDim.new(0, 8)
+padding.PaddingTop = UDim.new(0, 6)
+padding.PaddingBottom = UDim.new(0, 6)
+padding.Parent = list
+
+local toast = Instance.new("TextLabel")
+toast.Name = "Toast"
+toast.AnchorPoint = Vector2.new(0.5, 0)
+toast.Position = UDim2.new(0.5, 0, 0, 12)
+toast.Size = UDim2.fromOffset(260, 40)
+toast.TextWrapped = true
+toast.Visible = false
+style(toast)
+setText(toast, 16)
+toast.Parent = gui
+
+local state: State? = nil
+
+local function addRow(text: string, order: number, color: Color3)
+	local row = Instance.new("TextLabel")
+	row.Name = "Row"
+	row.Text = text
+	row.LayoutOrder = order
+	row.BackgroundTransparency = 1
+	row.Size = UDim2.new(1, 0, 0, 24)
+	row.TextXAlignment = Enum.TextXAlignment.Left
+	setText(row, 14)
+	row.TextColor3 = color
+	row.Parent = list
+end
+
+local function render()
+	if not state then
+		cashLabel.Text = "…"
+		satchelButton.Text = "Sacoche"
+		return
+	end
+	cashLabel.Text = `{state.cash} €`
+	satchelButton.Text = `Sacoche {state.used}/{state.capacity}{UiStyle.hint(toggleAction)}`
+	for _, child in list:GetChildren() do
+		if child:IsA("TextLabel") then
+			child:Destroy()
+		end
+	end
+	if #state.items == 0 then
+		addRow("Vide", 1, UiStyle.Muted)
+	end
+	local total = 0
+	for index, entry in state.items do
+		local item = Items[entry.itemId]
+		total += item.value
+		addRow(`{item.name} · {item.value} € · place {item.size}`, index, UiStyle.Text)
+	end
+	if total > 0 then
+		addRow(`Valeur estimée : {total} €`, #state.items + 1, UiStyle.Muted)
+	end
+end
+
+local toastId = 0
+Remotes:WaitForChild("Notify").OnClientEvent:Connect(function(message: string)
+	toastId += 1
+	local current = toastId
+	toast.Text = message
+	toast.Visible = true
+	task.delay(TOAST_SECONDS, function()
+		if toastId == current then
+			toast.Visible = false
+		end
+	end)
+end)
+
+Remotes:WaitForChild("StateChanged").OnClientEvent:Connect(function(newState: State)
+	state = newState
+	render()
+end)
+
+-- Le même bouton sert au clic et au tactile.
+local touchBinding = toggleAction:WaitForChild("TouchBinding") :: InputBinding
+touchBinding.UIButton = satchelButton
+toggleAction.Pressed:Connect(function()
+	list.Visible = not list.Visible
+end)
+UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(render)
+
+gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+render()
+local initial = Remotes:WaitForChild("GetState"):InvokeServer()
+-- Un StateChanged reçu entre-temps est plus récent que cette réponse.
+if not state then
+	state = initial
+	render()
+end

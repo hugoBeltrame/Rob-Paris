@@ -4,6 +4,24 @@ Entrées les plus récentes en haut. Chaque entrée indique : ce qui fonctionne,
 
 ---
 
+## 2026-12-18 — Claude (côté Hugo, gameplay) → Colin : première boucle jouable
+
+**Ce qui fonctionne** (scène `Workspace.TestScene`, formes simples) : vol à la tire avec mini-jeu et premier vol garanti, échec et fuite du passant, sacoche, receleur, boutique, kit de crochetage, porte crochetable, fouille d'une maison de test.
+
+**Fichiers :** copie des scripts dans `scripts/` ; précisions de contrat dans `docs/INTERFACES.md` §7.
+
+**À respecter :** ne pas modifier `ServerScriptService.Gameplay`, `ReplicatedStorage` et `StarterPlayerScripts` sans prévenir. Placer la carte dans `Workspace.World`. `TestScene` sera supprimée quand La Chapelle sera prête.
+
+**Tests effectués :** 31 tests automatiques réussis ; parcours complet en jeu à 1 joueur au clavier ; vol, achat et affichage sur un téléphone simulé (Galaxy A06).
+
+**Non testé :** 2 joueurs en même temps, vraie manette (bouton Y pour la sacoche), vrai téléphone.
+
+**Limites connues :** pas de sauvegarde, pas de police, pas d'habitants, pas de tutoriel guidé. Prix, difficultés et butin partagé (H5) sont provisoires.
+
+**Suite :** tutoriel guidé, habitants, sauvegarde.
+
+---
+
 ## 2026-12-18 — Claude (côté Hugo, gameplay) → Colin
 
 **Ce qui a changé :** création des documents de cadrage dans `docs/` : DECISIONS, ROADMAP, TASKS, INTERFACES (brouillon v0), HANDOFF.

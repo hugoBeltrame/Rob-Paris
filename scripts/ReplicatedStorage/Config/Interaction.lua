@@ -1,0 +1,18 @@
+--!strict
+-- Réglages des invites d'interaction. Les textes peuvent être remplacés sur un
+-- marqueur avec les attributs ActionText et ObjectText.
+return {
+	MaxDistance = 9, -- studs
+	DistanceTolerance = 4, -- marge serveur pour la latence
+	PlayerCooldown = 0.3, -- secondes entre deux interactions d'un joueur
+	KeyboardKey = Enum.KeyCode.E,
+	GamepadKey = Enum.KeyCode.ButtonX,
+	Types = {
+		loot_container = { action = "Fouiller", object = "Caisse" },
+		pickpocket = { action = "Voler", object = "Passant" },
+		fence = { action = "Vendre", object = "Receleur" },
+		vendor = { action = "Acheter", object = "Boutique" },
+		door = { action = "Crocheter", object = "Porte" },
+		test_cash = { action = "Prendre", object = "Argent de test" },
+	} :: { [string]: { action: string, object: string } },
+}

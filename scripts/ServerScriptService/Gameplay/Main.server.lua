@@ -1,0 +1,54 @@
+--!strict
+-- Point d'entrée serveur : vérifie la carte, enregistre les actions, puis ouvre le jeu.
+local CollectionService = game:GetService("CollectionService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+
+local Balance = require(ReplicatedStorage.Config.Balance)
+local MarkerValidator = require(script.Parent.Domain.MarkerValidator)
+local InteractionService = require(script.Parent.Services.InteractionService)
+local LootService = require(script.Parent.Services.LootService)
+local PlayerService = require(script.Parent.Services.PlayerService)
+local DoorService = require(script.Parent.Services.DoorService)
+local MinigameService = require(script.Parent.Services.MinigameService)
+local NpcService = require(script.Parent.Services.NpcService)
+local TradeService = require(script.Parent.Services.TradeService)
+
+PlayerService.start()
+InteractionService.start()
+MinigameService.start()
+TradeService.start()
+InteractionService.registerHandler("loot_container", LootService.search)
+InteractionService.registerHandler("fence", TradeService.open)
+InteractionService.registerHandler("vendor", TradeService.open)
+DoorService.start()
+
+-- Argent gratuit : uniquement dans Studio, jamais sur un vrai serveur.
+if RunService:IsStudio() then
+	InteractionService.registerHandler("test_cash", function(player)
+		PlayerService.credit(player, Balance.TestCashAmount, PlayerService.newTransactionId())
+		return `+ {Balance.TestCashAmount} €`
+	end)
+end
+
+local markers = {}
+for _, tag in MarkerValidator.Tags do
+	for _, instance in CollectionService:GetTagged(tag) do
+		if instance:IsDescendantOf(Workspace) then
+			table.insert(markers, { tag = tag, path = instance:GetFullName(), attributes = instance:GetAttributes() })
+		end
+	end
+end
+local errors = MarkerValidator.validate(markers)
+for _, message in errors do
+	warn(`[Carte] {message}`)
+end
+print(`[Carte] {#markers} marqueurs, {#errors} erreur(s)`)
+
+for _, marker in CollectionService:GetTagged("Interaction") do
+	if marker:IsA("BasePart") and marker:IsDescendantOf(Workspace) and marker:GetAttribute("Type") then
+		InteractionService.addMarker(marker)
+	end
+end
+NpcService.start()
