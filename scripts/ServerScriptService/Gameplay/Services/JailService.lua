@@ -1,6 +1,6 @@
 --!strict
 -- Arrestation, détention et sortie. Le temps restant est sauvegardé : quitter la partie ne l'annule pas.
--- Utilise un marqueur Spawn de type « prison_cell » s'il existe, sinon une pièce provisoire.
+-- Utilise le marqueur Spawn de type « prison_arrival » s'il existe, sinon une pièce provisoire.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -17,8 +17,9 @@ local Notify = ReplicatedStorage.Remotes.Notify
 
 local TEMPORARY_POSITION = Vector3.new(-600, 20, 600)
 local ROOM = Vector3.new(22, 12, 18)
-local MAX_CELL_DISTANCE = 30 -- au-delà, le détenu est ramené en cellule
+local MAX_CELL_DISTANCE = 50 -- au-delà, le détenu est ramené en cellule
 local RELEASE_TYPES = { initial = true, respawn = true, prison_release = true }
+local RELEASE_NAMES: { [string]: string } = { prison_release = "Devant la prison" }
 
 local JailService = {}
 local jailed: { [Player]: boolean } = {}
@@ -47,6 +48,10 @@ local function buildTemporaryCell(): CFrame
 	lamp.Parent = part(Vector3.new(2, 0.4, 2), center + Vector3.new(0, ROOM.Y / 2 - 0.8, 0), Color3.fromRGB(255, 244, 214), model)
 	model.Parent = Workspace
 	return CFrame.new(center - Vector3.new(0, ROOM.Y / 2 - 0.5, 0))
+end
+
+local function hasGround(position: Vector3): boolean
+	return Workspace:Raycast(position + Vector3.yAxis, Vector3.new(0, -15, 0)) ~= nil
 end
 
 local function moveCharacter(player: Player, ground: CFrame)
@@ -115,9 +120,11 @@ local function releasePoints(): { { name: string, marker: BasePart } }
 	end
 	local points = {}
 	for _, marker in CollectionService:GetTagged("Spawn") do
-		if RELEASE_TYPES[marker:GetAttribute("Type")] and marker:IsDescendantOf(Workspace) then
+		local kind = marker:GetAttribute("Type") :: string
+		-- Sans sol dessous (rue pas encore posée), le joueur tomberait dans le vide.
+		if RELEASE_TYPES[kind] and marker:IsDescendantOf(Workspace) and hasGround(marker.Position) then
 			local id = marker:GetAttribute("Id") :: string
-			table.insert(points, { name = marker:GetAttribute("DisplayName") or stationNames[id] or id, marker = marker })
+			table.insert(points, { name = marker:GetAttribute("DisplayName") or stationNames[id] or RELEASE_NAMES[kind] or id, marker = marker })
 		end
 	end
 	table.sort(points, function(a, b)
@@ -162,7 +169,7 @@ end
 
 function JailService.start()
 	for _, marker in CollectionService:GetTagged("Spawn") do
-		if marker:GetAttribute("Type") == "prison_cell" then
+		if marker:GetAttribute("Type") == "prison_arrival" and hasGround(marker.Position) then
 			cell = CFrame.lookAlong(findGround(marker.Position), marker.CFrame.LookVector)
 		end
 	end

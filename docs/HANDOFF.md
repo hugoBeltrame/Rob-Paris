@@ -4,6 +4,20 @@ Entrées les plus récentes en haut. Chaque entrée indique : ce qui fonctionne,
 
 ---
 
+## 2026-12-20 — Claude (côté Hugo, gameplay) → Colin : prison de la Santé branchée
+
+Les joueurs arrêtés arrivent maintenant sur ton marqueur `spawn_snt_arrest`. Le type reconnu est `prison_arrival`, celui que tu as posé (le contrat disait `prison_cell`, il est corrigé).
+
+**À faire côté carte :**
+- Il n'y a pas de sol sous `spawn_snt_release` : la rue devant la prison est vide. La sortie « Devant la prison » reste cachée tant qu'il manque. Elle apparaîtra toute seule dès que le sol sera posé.
+- La pièce de détention est très sombre. Une lampe aiderait.
+- `int_snt_exit_door` a le type `door` : c'est la porte à crocheter des maisons. Dis-moi si tu voulais une simple porte de sortie.
+
+**Testé à 1 joueur :** arrestation, tentative de s'éloigner, mort en détention, peine purgée jusqu'au bout, sortie à Barbès, sortie sans sol refusée ; 101 tests automatiques.
+**Non testé :** sortie devant la prison, plusieurs détenus, reconnexion pendant la peine dans cette pièce.
+
+---
+
 ## 2026-12-18 — Claude (côté Hugo, gameplay) → Colin : réseau de métro complet, protections, sauvegarde
 
 **Métro :** les 6 lignes et 22 stations de ton plan sont dans `Config/MetroLines`. L'ordre des stations a été comparé aux pages des lignes sur Wikipédia : il est juste. Ce n'est pas le plan RATP officiel.

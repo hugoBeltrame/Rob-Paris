@@ -46,3 +46,4 @@ Avant de prendre une tâche, vérifie qu'elle n'est pas déjà attribuée et met
 | T2.26 | Métro : 6 lignes, correspondances, stations à venir | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T2.23 | Marqueurs des 20 autres stations (Colin) |
 | T2.27 | Limites de fréquence et contrôle des demandes | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T2.26 | Décider pour Server Authority |
 | T2.28 | Versions et contrôle des sauvegardes | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T2.26 | Essayer un départ pendant le chargement |
+| T2.29 | Prison de la Santé branchée | Claude (Hugo) | en revue | `gameplay/scripts-setup` | T2.6 | Poser le sol devant la prison (Colin) |
