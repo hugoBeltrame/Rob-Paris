@@ -17,12 +17,40 @@
 | C8 | Schéma des routes validé : 46 nœuds, 21 axes (fichier `routes/schema_routes.json` sur le Mac de Colin, à verser dans le dépôt) |
 | C9 | Tour Eiffel – Trocadéro (centre du parvis) à la **vraie distance : 672 m, soit 2 400 studs**, au lieu de 222 m dans le schéma C8 (2026-12-24). À 222 m, le palais chevauchait la Tour et la route d'Iéna. Distances et temps du Trocadéro plus bas à recalculer. Nœuds déplacés (X, Z en studs) : `road_trocadero` (-3346,1 ; -378,4) → (-4487,4 ; -1512,4) ; `road_iena` (-2703,3 ; -657,2) → (-3841,2 ; -2380,7), pour que l'avenue d'Iéna ne traverse plus les jardins |
 | C10 | Concorde – Madeleine à la **vraie distance : 510 m, soit environ 1 820 studs**, au lieu de 213 m dans le schéma C8 (2026-12-24). À 213 m et à taille réelle, la Madeleine tombait dans les hôtels de la Concorde |
+| C11 | **Plan d'ensemble A** (2026-12-24) : même échelle qu'avant, lieux écartés pour qu'aucun monument ne se chevauche. Barbès, La Chapelle et la Santé ne bougent pas. Détail dans « Plan d'ensemble A » ci-dessous |
 | C6 | Spawn devant la station **Barbès-Rochechouart** ; le tutoriel se déroule **boulevard de la Chapelle** |
 
 ### Points encore ouverts
 
 - C2 : 5 minutes **en courant** ou **en marchant** ? Le calcul ci-dessous suppose la course (24 studs/s). Si c'est la marche (16 studs/s, vitesse Roblox par défaut), la carte devient 1,5 fois plus petite.
 - Échelle 1 stud ≈ 0,28 m (brouillon INTERFACES.md de Hugo) : supposée acceptée, à confirmer.
+
+## Plan d'ensemble A (validé le 2026-12-24)
+
+![Schéma précédent à gauche, plan A à droite](map/plan_ensemble_A.png)
+
+Les bâtiments sont à taille réelle et les distances entre lieux sont compressées. Avec l'ancien schéma, 8 paires de monuments se chevauchaient. Le plan A les écarte sans agrandir la carte (environ 10 500 x 8 800 studs).
+
+- **Barbès → Arc de Triomphe : 6 min 30 à 16 studs/s** (vitesse par défaut de Roblox). L'objectif C2 de 5 minutes demande une vitesse d'environ 21 studs/s, à voir avec le gameplay.
+- Limites connues : Seine étroite entre Louvre et Orsay et entre Châtelet et Notre-Dame, Champs-Élysées raccourcis, environ 12 hectares d'immeubles voisins à couper, directions entre voisins faussées jusqu'à environ 50 degrés.
+- Les tableaux de distances plus bas datent de l'ancien schéma.
+
+Points déplacés (X ; Z en studs, nord = Z négatif) :
+
+| Lieu | Avant | Plan A |
+|---|---|---|
+| Concorde | 92 ; -781 | -70 ; -879 |
+| Madeleine | 899 ; -2415 | 737 ; -2512 |
+| Opéra | 1153 ; -1772 | 1614 ; -2724 |
+| Palais-Royal / Louvre | 1643 ; -301 | 2046 ; -552 |
+| Châtelet | 2725 ; 334 | 3048 ; 358 |
+| Notre-Dame | 3020 ; 1171 | 3083 ; 1329 |
+| Orsay | 643 ; 86 | 113 ; 249 |
+| Invalides | -795 ; 783 | -1298 ; 2269 |
+| Clemenceau | -642 ; -1091 | -727 ; -1101 |
+| Sacré-Cœur | 2327 ; -4049 | 2234 ; -4111 |
+| Denfert | 1235 ; 4129 | 1140 ; 4150 |
+| Port-Royal | 1755 ; 3231 | 1784 ; 3181 |
 
 ## 2. Échelle et compression
 
