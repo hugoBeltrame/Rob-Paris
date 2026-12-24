@@ -15,6 +15,7 @@
 | C5 | **Tous les monuments du plan** sont produits ; l'ordre est libre |
 | C7 | **Catacombes** ajoutées à Denfert-Rochereau (2026-12-18) |
 | C8 | Schéma des routes validé : 46 nœuds, 21 axes (fichier `routes/schema_routes.json` sur le Mac de Colin, à verser dans le dépôt) |
+| C9 | Tour Eiffel – Trocadéro (centre du parvis) à la **vraie distance : 672 m, soit 2 400 studs**, au lieu de 222 m dans le schéma C8 (2026-12-24). À 222 m, le palais chevauchait la Tour et la route d'Iéna. Distances et temps du Trocadéro plus bas à recalculer avec les nouvelles coordonnées |
 | C6 | Spawn devant la station **Barbès-Rochechouart** ; le tutoriel se déroule **boulevard de la Chapelle** |
 
 ### Points encore ouverts
