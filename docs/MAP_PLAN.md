@@ -16,6 +16,7 @@
 | C7 | **Catacombes** ajoutées à Denfert-Rochereau (2026-12-18) |
 | C8 | Schéma des routes validé : 46 nœuds, 21 axes (fichier `routes/schema_routes.json` sur le Mac de Colin, à verser dans le dépôt) |
 | C9 | Tour Eiffel – Trocadéro (centre du parvis) à la **vraie distance : 672 m, soit 2 400 studs**, au lieu de 222 m dans le schéma C8 (2026-12-24). À 222 m, le palais chevauchait la Tour et la route d'Iéna. Distances et temps du Trocadéro plus bas à recalculer. Nœuds déplacés (X, Z en studs) : `road_trocadero` (-3346,1 ; -378,4) → (-4487,4 ; -1512,4) ; `road_iena` (-2703,3 ; -657,2) → (-3841,2 ; -2380,7), pour que l'avenue d'Iéna ne traverse plus les jardins |
+| C10 | Concorde – Madeleine à la **vraie distance : 510 m, soit environ 1 820 studs**, au lieu de 213 m dans le schéma C8 (2026-12-24). À 213 m et à taille réelle, la Madeleine tombait dans les hôtels de la Concorde |
 | C6 | Spawn devant la station **Barbès-Rochechouart** ; le tutoriel se déroule **boulevard de la Chapelle** |
 
 ### Points encore ouverts
