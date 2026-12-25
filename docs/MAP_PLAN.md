@@ -14,7 +14,7 @@
 | C4 | **Tous les monuments** et **toutes les boutiques** sont ouverts, plus **quelques immeubles résidentiels** |
 | C5 | **Tous les monuments du plan** sont produits ; l'ordre est libre |
 | C7 | **Catacombes** ajoutées à Denfert-Rochereau (2026-12-18) |
-| C8 | Schéma des routes validé : 46 nœuds, 21 axes (fichier `routes/schema_routes.json` sur le Mac de Colin, à verser dans le dépôt) |
+| C8 | Schéma des routes validé : 46 nœuds, 21 axes (remplacé par le plan A, C11) |
 | C9 | Tour Eiffel – Trocadéro (centre du parvis) à la **vraie distance : 672 m, soit 2 400 studs**, au lieu de 222 m dans le schéma C8 (2026-12-24). À 222 m, le palais chevauchait la Tour et la route d'Iéna. Distances et temps du Trocadéro plus bas à recalculer. Nœuds déplacés (X, Z en studs) : `road_trocadero` (-3346,1 ; -378,4) → (-4487,4 ; -1512,4) ; `road_iena` (-2703,3 ; -657,2) → (-3841,2 ; -2380,7), pour que l'avenue d'Iéna ne traverse plus les jardins |
 | C10 | Concorde – Madeleine à la **vraie distance : 510 m, soit environ 1 820 studs**, au lieu de 213 m dans le schéma C8 (2026-12-24). À 213 m et à taille réelle, la Madeleine tombait dans les hôtels de la Concorde |
 | C11 | **Plan d'ensemble A** (2026-12-24) : même échelle qu'avant, lieux écartés pour qu'aucun monument ne se chevauche. Barbès, La Chapelle et la Santé ne bougent pas. Détail dans « Plan d'ensemble A » ci-dessous |
@@ -34,6 +34,8 @@ Les bâtiments sont à taille réelle et les distances entre lieux sont compress
 - **Barbès → Arc de Triomphe : 6 min 30 à 16 studs/s** (vitesse par défaut de Roblox). L'objectif C2 de 5 minutes demande une vitesse d'environ 21 studs/s, à voir avec le gameplay.
 - Limites connues : Seine étroite entre Louvre et Orsay et entre Châtelet et Notre-Dame, Champs-Élysées raccourcis, environ 12 hectares d'immeubles voisins à couper, directions entre voisins faussées jusqu'à environ 50 degrés.
 - Les tableaux de distances plus bas datent de l'ancien schéma.
+
+Données complètes : [`map/schema_routes.json`](map/schema_routes.json) (47 nœuds, 22 axes, tous reliés). Deux liaisons réelles qui manquaient y sont ajoutées : boulevard de la Chapelle (Barbès – La Chapelle) et boulevard de Magenta jusqu'à Barbès.
 
 Points déplacés (X ; Z en studs, nord = Z négatif) :
 
